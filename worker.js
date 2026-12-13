@@ -18,7 +18,8 @@ const ERLAUBT = [
 const SPIELE = {
   jagd:  { kleinerIstBesser: false, max: 1000000 },
   ritt:  { kleinerIstBesser: false, max: 200000 },
-  duell: { kleinerIstBesser: true,  max: 5000 }
+  duell:  { kleinerIstBesser: true,  min: 90, max: 5000 },
+  schnee: { kleinerIstBesser: true,  min: 90, max: 5000 }
 };
 
 export default {
@@ -53,7 +54,7 @@ export default {
         .trim().slice(0, 16) || "Fremder";
 
       const punkte = Math.round(Number(daten.punkte));
-      if (!Number.isFinite(punkte) || punkte < 0 || punkte > regel.max)
+      if (!Number.isFinite(punkte) || punkte < (regel.min || 0) || punkte > regel.max)
         return antwort({ fehler: "Unplausible Punktzahl" }, 400, kopf);
 
       const liste = JSON.parse((await env.SCORES.get(schluessel)) || "[]");

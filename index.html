@@ -144,6 +144,44 @@ ol.rang li:nth-child(1) b{color:var(--gold)}
   font:inherit;font-size:16px;font-weight:600;background:var(--gold);color:#1A1209;
   border:0;border-radius:14px;padding:15px 26px;cursor:pointer;
 }
+/* Schneeball-Duell */
+#schneeflaeche{
+  position:absolute;inset:0;overflow:hidden;background:#0B1630;cursor:pointer;
+  user-select:none;-webkit-user-select:none;touch-action:manipulation;
+}
+#schneeflaeche .hg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#schneeflaeche canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#schneeflaeche .vg{position:absolute;left:0;right:0;bottom:0;width:100%;height:66%;display:block}
+#sRuf{
+  position:absolute;left:0;right:0;top:27%;text-align:center;pointer-events:none;
+  font-family:var(--serif);font-size:32px;color:#F4EBD0;padding:0 16px;
+  text-shadow:0 2px 14px rgba(0,0,0,.55);
+}
+#sRuf.wirf{font-size:78px;font-weight:700;color:#FFD25E;letter-spacing:.02em}
+#sRuf.treffer{color:#BFE6FF}
+#sGegner{
+  position:absolute;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 54px);
+  text-align:center;pointer-events:none;
+}
+#sGegner b{display:block;font-family:var(--serif);font-weight:400;font-size:26px;color:#F4EBD0}
+#sGegner small{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9FB4D6}
+#sStand{
+  position:absolute;top:calc(27% + 62px);left:0;right:0;text-align:center;
+  font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#9FB4D6;pointer-events:none;
+}
+#ren,#schm{transition:transform 420ms cubic-bezier(.3,-.3,.5,1.6);transform-box:fill-box;transform-origin:50% 100%}
+#ren.getroffen{transform:rotate(16deg) translateX(14px)}
+#schm.getroffen{transform:rotate(-13deg) translateX(-10px)}
+#armA,#armB{transition:transform 150ms ease-out;transform-box:fill-box}
+#armA{transform-origin:0% 0%}
+#armA.wurf{transform:rotate(-95deg)}
+#armB{transform-origin:100% 0%}
+#armB.wurf{transform:rotate(95deg)}
+.splat{opacity:0;transition:opacity 90ms}
+.splat.an{opacity:1}
+.atmen{animation:atmen 2.4s ease-in-out infinite}
+.atmen.spaet{animation-delay:-1.1s}
+@keyframes atmen{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.6px)}}
 @media (prefers-reduced-motion:reduce){*{transition-duration:1ms!important}}
 </style>
 </head>
@@ -4507,6 +4545,21 @@ const ANLEITUNG = {
       "In die Bestenliste geht deine schnellste Zeit"
     ],
     tipp: "Unter 250 Millisekunden ist sehr gut, unter 200 kaum zu schlagen. Wer auf das Signal lauert statt zu raten, ist am Ende schneller."
+  },
+  schnee: {
+    titel: "Schneeball-Duell",
+    ziel: "Du bist der Schmutzli. Fünf Rentiere fordern dich heraus – jedes ein bisschen schneller als das vorherige.",
+    steuerung: [
+      "Warten, bis WIRF! erscheint",
+      "Dann irgendwo tippen – der Schneeball fliegt sofort",
+      "Wer zu früh wirft, wird selbst eingeseift"
+    ],
+    punkte: [
+      "Gemessen wird deine Reaktionszeit in Millisekunden",
+      "Tänzer ist gemütlich, Blitz wirft in rund 290 ms",
+      "In die Bestenliste geht deine schnellste Zeit"
+    ],
+    tipp: "Ab dem zweiten Rentier gibt es Fehlalarme wie WIND! oder WURST!. Erst lesen, dann werfen."
   }
 };
 
@@ -4554,6 +4607,24 @@ const SPIELE = [
       <path d="M40 46v-16h-7v16z" fill="#B5533F"/><circle cx="36.5" cy="26" r="4.5" fill="#B5533F"/>
       <path d="M30 21h13v-2H30z M33 19h7v-4h-7z" fill="#B5533F"/></svg>`,
     start:()=>duellStarten()
+  },
+  {
+    id:"schnee", name:"Schneeball-Duell", marke:"Winter · Reaktion",
+    text:"Schmutzli gegen fünf Rentiere. Warte auf WIRF! – und fall nicht auf den Fehlalarm rein.",
+    netz:false,
+    bild:`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#0E1A33"/>
+      <circle cx="47" cy="12" r="5" fill="#F3EAD0"/>
+      <path d="M0 50 Q30 44 60 50 L60 60 L0 60Z" fill="#DCE7F4"/>
+      <path d="M12 50 L15 32 Q20 22 25 32 L28 50Z" fill="#3A2A1F"/>
+      <path d="M14 34 Q14 22 20 18 Q26 22 26 34Z" fill="#2E2118"/>
+      <circle cx="20" cy="29" r="3.2" fill="#5B3E2C"/>
+      <path d="M17 31 Q20 38 23 31Z" fill="#15100C"/>
+      <path d="M40 50 v-14 M46 50 v-14" stroke="#8C5C37" stroke-width="3"/>
+      <ellipse cx="43" cy="34" rx="6" ry="9" fill="#8C5C37"/>
+      <circle cx="42" cy="23" r="4" fill="#8C5C37"/>
+      <path d="M40 20 l-4 -7 M38 16 l-4 1 M45 20 l4 -7 M47 16 l4 1" stroke="#C9A66B" stroke-width="1.6" stroke-linecap="round"/>
+      <circle cx="31" cy="30" r="2.6" fill="#FFFFFF"/></svg>`,
+    start:()=>schneeStarten()
   }
 ];
 
@@ -4628,6 +4699,7 @@ function vollbildZu(){
   if (o) o.remove();
   document.body.style.overflow = "";
   if (duellTakt){ clearTimeout(duellTakt); duellTakt = null; }
+  if (window.schneeAus) window.schneeAus();
 }
 
 function spielCode(id){
@@ -4678,12 +4750,14 @@ async function tafelZeigen(){
   }
   ziel.innerHTML = `<div class="tafelinhalt"><p>Lädt …</p></div>`;
   try{
-    const [jagd, ritt, duell] = await Promise.all([
-      tafelLesen("jagd"), tafelLesen("ritt"), tafelLesen("duell")]);
+    const [jagd, ritt, duell, schnee] = await Promise.all([
+      tafelLesen("jagd"), tafelLesen("ritt"), tafelLesen("duell"),
+      tafelLesen("schnee").catch(()=>[])]);
     ziel.innerHTML = `<div class="tafelinhalt">
       <h2>Banditen-Jagd</h2>${tafelListe(jagd, "Punkte")}
       <h2>Präriereiter</h2>${tafelListe(ritt, "Punkte")}
       <h2>Schnelles Duell</h2>${tafelListe(duell, "ms")}
+      <h2>Schneeball-Duell</h2>${tafelListe(schnee, "ms")}
       <button id="namebtn">Name ändern${spielerName() ? " · " + spielerName() : ""}</button>
     </div>`;
     ziel.querySelector("#namebtn").onclick = ()=>{
@@ -4804,6 +4878,353 @@ function duellEnde(){
   document.getElementById("nochmal").onclick = ()=>{
     kasten.style.display = "none";
     D.runde = 0; D.siege = 0; duellRunde();
+  };
+}
+
+/* ---------- Schneeball-Duell: Schmutzli gegen die Rentiere ---------- */
+const RENTIERE = [
+  {name:"Tänzer", min:440, max:560, fell:"#A2724A", wort:"tänzelt nervös"},
+  {name:"Komet",  min:390, max:490, fell:"#8C5C37", wort:"schaut zum Mond"},
+  {name:"Amor",   min:345, max:435, fell:"#B0825A", wort:"zwinkert dir zu"},
+  {name:"Donner", min:300, max:385, fell:"#6E4A2E", wort:"scharrt im Schnee"},
+  {name:"Blitz",  min:250, max:325, fell:"#4E3320", wort:"der Schnellste im Stall"}
+];
+const SCHNEE_FALLEN = ["WIND!", "WURST!", "WIRT!", "WAART!", "WÄHE!"];
+let S = null, schneeTimer = [];
+
+function schneeTakt(fn, ms){ const t = setTimeout(fn, ms); schneeTimer.push(t); return t; }
+function schneeTakteWeg(){ schneeTimer.forEach(clearTimeout); schneeTimer = []; }
+window.schneeAus = ()=>{ schneeTakteWeg(); S = null; };
+
+function schneeBesteLesen(){
+  try{ const v = localStorage.getItem("dg.schnee.beste"); return v ? +v : null; }catch(e){ return null; }
+}
+function schneeBesteSchreiben(ms){ try{ localStorage.setItem("dg.schnee.beste", String(ms)); }catch(e){} }
+
+/* Töne */
+let sAudio = null;
+function sCtx(){
+  try{
+    if (!sAudio) sAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (sAudio.state === "suspended") sAudio.resume();
+  }catch(e){ sAudio = null; }
+  return sAudio;
+}
+function sRauschen(a, dauer){
+  const n = a.createBuffer(1, Math.floor(a.sampleRate*dauer), a.sampleRate);
+  const d = n.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = Math.random()*2 - 1;
+  const s = a.createBufferSource(); s.buffer = n; return s;
+}
+function sWusch(){
+  const a = sCtx(); if (!a) return; const t = a.currentTime;
+  const s = sRauschen(a, .32), f = a.createBiquadFilter(), v = a.createGain();
+  f.type = "bandpass"; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(450, t); f.frequency.exponentialRampToValueAtTime(2400, t+.26);
+  v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.32, t+.06);
+  v.gain.exponentialRampToValueAtTime(.0001, t+.3);
+  s.connect(f); f.connect(v); v.connect(a.destination); s.start(t);
+}
+function sPlatsch(){
+  const a = sCtx(); if (!a) return; const t = a.currentTime;
+  const s = sRauschen(a, .25), f = a.createBiquadFilter(), v = a.createGain();
+  f.type = "lowpass"; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(250, t+.2);
+  v.gain.setValueAtTime(.7, t); v.gain.exponentialRampToValueAtTime(.0001, t+.22);
+  s.connect(f); f.connect(v); v.connect(a.destination); s.start(t);
+}
+function sGlocken(toene, abstand){
+  const a = sCtx(); if (!a) return; const t0 = a.currentTime + .02;
+  toene.forEach((f, i)=>{
+    const t = t0 + i*(abstand || .09);
+    [[f, .16], [f*2.76, .05]].forEach(([fr, lt])=>{
+      const o = a.createOscillator(), v = a.createGain();
+      o.type = "sine"; o.frequency.value = fr;
+      v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(lt, t+.008);
+      v.gain.exponentialRampToValueAtTime(.0001, t+.7);
+      o.connect(v); v.connect(a.destination); o.start(t); o.stop(t+.75);
+    });
+  });
+}
+
+/* Szene */
+function schneeHintergrund(){
+  let sterne = "", z = 7;
+  const r = ()=>{ z = (z*9301 + 49297) % 233280; return z/233280; };
+  for (let i = 0; i < 130; i++){
+    sterne += `<circle cx="${(r()*800).toFixed(1)}" cy="${(r()*330).toFixed(1)}" r="${(.4+r()*1.1).toFixed(2)}" opacity="${(.35+r()*.6).toFixed(2)}"/>`;
+  }
+  const haus = (x, y, b, h, lichter)=>{
+    let f = "";
+    lichter.forEach(([lx, ly])=> f += `<rect x="${x+lx}" y="${y-h+ly}" width="5" height="6" fill="#FFC768"/>`);
+    return `<rect x="${x}" y="${y-h}" width="${b}" height="${h}" fill="#1C1A24"/>
+      <path d="M${x-5} ${y-h+1} L${x+b/2} ${y-h-b*.42} L${x+b+5} ${y-h+1}Z" fill="#E7EEF7"/>
+      <path d="M${x-5} ${y-h+1} L${x+b+5} ${y-h+1} L${x+b+5} ${y-h+4} L${x-5} ${y-h+4}Z" fill="#B9C7DA"/>${f}`;
+  };
+  return `<svg class="hg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sHimmel" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#070F24"/><stop offset=".55" stop-color="#16274A"/>
+        <stop offset="1" stop-color="#34507E"/></linearGradient>
+      <radialGradient id="sMondschein"><stop offset="0" stop-color="#F6EFD8" stop-opacity=".45"/>
+        <stop offset="1" stop-color="#F6EFD8" stop-opacity="0"/></radialGradient>
+      <linearGradient id="sSchnee" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#DCE7F4"/><stop offset="1" stop-color="#9EB3CF"/></linearGradient>
+      <radialGradient id="sFenster"><stop offset="0" stop-color="#FFC768" stop-opacity=".5"/>
+        <stop offset="1" stop-color="#FFC768" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="800" height="600" fill="url(#sHimmel)"/>
+    <g fill="#FFFFFF">${sterne}</g>
+    <g transform="translate(200 0)">
+    <circle cx="290" cy="230" r="80" fill="url(#sMondschein)"/>
+    <circle cx="290" cy="230" r="24" fill="#F3EAD0"/>
+    <circle cx="282" cy="224" r="4" fill="#E2D6B6"/><circle cx="297" cy="238" r="3" fill="#E2D6B6"/>
+    <path d="M-200 420 L-150 360 L-110 380 L-60 320 L-20 372 L0 400 L40 330 L70 352 L120 270 L160 330 L200 300 L250 352 L300 286 L350 340 L400 310 L450 350 L500 300 L550 356 L600 330 L600 440 L-200 440Z" fill="#2B3E64"/>
+    <path d="M120 270 L104 296 L114 292 L122 302 L130 290 L142 300 Z M300 286 L286 308 L296 305 L304 314 L312 303 L322 310 Z
+             M40 330 L30 348 L38 346 L44 352 L52 346Z M-60 320 L-72 340 L-63 337 L-57 344 L-49 337Z M500 300 L488 320 L497 316 L503 324 L512 317Z M400 310 L388 324 L396 322 L400 326Z" fill="#DCE6F2"/>
+    <path d="M-200 436 Q-100 404 0 430 Q80 392 170 416 T400 408 Q500 396 600 420 L600 470 L-200 470Z" fill="#3A5078"/>
+    <g>
+      ${haus(36, 452, 34, 26, [[7,8],[21,8]])}
+      ${haus(84, 446, 28, 22, [[11,7]])}
+      <rect x="140" y="400" width="14" height="50" fill="#1C1A24"/>
+      <path d="M136 402 L147 372 L158 402Z" fill="#E7EEF7"/>
+      <rect x="144" y="410" width="6" height="8" fill="#FFC768"/>
+      ${haus(250, 450, 36, 24, [[6,8],[24,8]])}
+      ${haus(310, 446, 30, 22, [[12,7]])}
+      ${haus(-150, 450, 32, 24, [[13,8]])}
+      ${haus(-90, 446, 26, 20, [])}
+      ${haus(460, 448, 34, 24, [[7,8],[22,8]])}
+      ${haus(530, 444, 28, 20, [[11,7]])}
+      <circle cx="46" cy="432" r="14" fill="url(#sFenster)"/><circle cx="268" cy="432" r="16" fill="url(#sFenster)"/>
+      <circle cx="147" cy="414" r="12" fill="url(#sFenster)"/>
+    </g>
+    <path d="M-200 458 Q-100 446 0 462 Q100 440 200 456 T400 450 Q500 442 600 458 L600 600 L-200 600Z" fill="url(#sSchnee)"/>
+    <path d="M-200 468 Q-80 456 0 470 Q120 452 230 468 T400 462 Q500 456 600 468" fill="none" stroke="#F4F8FC" stroke-width="2" opacity=".7"/>
+    </g>
+  </svg>`;
+}
+
+function schneeFiguren(){
+  return `<svg class="vg" viewBox="0 0 360 260" preserveAspectRatio="xMidYMax meet">
+    <ellipse cx="90" cy="250" rx="78" ry="13" fill="#EEF4FA"/>
+    <ellipse cx="272" cy="250" rx="72" ry="12" fill="#EEF4FA"/>
+    <ellipse cx="90" cy="248" rx="46" ry="5" fill="#B9C9DE" opacity=".6"/>
+    <ellipse cx="272" cy="248" rx="40" ry="5" fill="#B9C9DE" opacity=".6"/>
+
+    <!-- Schmutzli -->
+    <g id="schm"><g class="atmen">
+      <path d="M118 104 L140 62 M120 106 L146 70 M116 102 L132 58 M121 108 L150 80" stroke="#5A4128" stroke-width="2" stroke-linecap="round"/>
+      <path d="M115 100 l9 8" stroke="#B5533F" stroke-width="4" stroke-linecap="round"/>
+      <path d="M40 248 Q34 222 46 212 Q58 206 66 216 Q72 230 68 248Z" fill="#B89A6A"/>
+      <path d="M46 214 Q56 208 64 216" stroke="#8A7048" stroke-width="2" fill="none"/>
+      <path d="M71 152 Q90 142 109 152 L126 248 L54 248Z" fill="#3A2A1F"/>
+      <path d="M90 150 L90 248" stroke="#2A1D15" stroke-width="2"/>
+      <path d="M62 202 Q90 208 118 202" stroke="#C9A66B" stroke-width="3" fill="none"/>
+      <path d="M112 204 l4 16 M110 204 l-1 18" stroke="#C9A66B" stroke-width="2"/>
+      <path d="M68 156 Q64 116 90 94 Q116 116 112 156 Q90 148 68 156Z" fill="#2E2118"/>
+      <ellipse cx="90" cy="132" rx="11.5" ry="13" fill="#5B3E2C"/>
+      <circle cx="85.5" cy="129" r="2" fill="#F3E6D0"/><circle cx="94.5" cy="129" r="2" fill="#F3E6D0"/>
+      <circle cx="86" cy="129.4" r="1" fill="#120C08"/><circle cx="95" cy="129.4" r="1" fill="#120C08"/>
+      <path d="M83 124 l5 1.5 M97 124 l-5 1.5" stroke="#120C08" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M78 135 Q90 166 102 135 Q96 145 90 144 Q84 145 78 135Z" fill="#15100C"/>
+      <g id="armA">
+        <path d="M104 160 L128 176 L122 186 L98 170Z" fill="#33251B"/>
+        <circle cx="127" cy="183" r="5" fill="#5B3E2C"/>
+        <circle id="handA" cx="129" cy="177" r="5.5" fill="#FFFFFF" stroke="#C9D6E6"/>
+      </g>
+      <g id="splA" class="splat" fill="#FFFFFF">
+        <circle cx="90" cy="130" r="9"/><circle cx="80" cy="124" r="4.5"/><circle cx="100" cy="136" r="5"/>
+        <circle cx="96" cy="120" r="3.5"/><circle cx="76" cy="138" r="3"/><circle cx="104" cy="124" r="2.4"/>
+      </g>
+    </g></g>
+
+    <!-- Rentier -->
+    <g id="ren"><g class="atmen spaet">
+      <path d="M258 212 L256 246 L266 246 L266 212Z M276 212 L276 246 L286 246 L284 212Z" class="fell" fill="#8C5C37"/>
+      <path d="M254 243 h13 v5 h-13z M275 243 h13 v5 h-13z" fill="#2A1A10"/>
+      <ellipse cx="290" cy="214" rx="9" ry="7" fill="#F1E6D2"/>
+      <ellipse cx="271" cy="188" rx="25" ry="35" class="fell" fill="#8C5C37"/>
+      <ellipse cx="268" cy="196" rx="14" ry="24" fill="#E3CBA3"/>
+      <path d="M260 162 Q271 172 284 162 L285 168 Q271 178 259 168Z" fill="#B5332E"/>
+      <path d="M279 166 L287 190 L281 191 L275 170Z" fill="#B5332E"/>
+      <circle cx="270" cy="174" r="4.2" fill="#E8B33D" stroke="#9C7220" stroke-width="1"/>
+      <path d="M262 124 Q250 104 238 98 M249 108 L238 112 M256 114 Q246 106 248 94 M243 101 L240 90"
+            stroke="#6B4A2A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <path d="M279 124 Q290 102 303 96 M291 106 L303 110 M285 114 Q295 104 293 92 M298 99 L302 88"
+            stroke="#6B4A2A" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+      <ellipse cx="256" cy="128" rx="7" ry="3.6" class="fell" fill="#8C5C37" transform="rotate(-25 256 128)"/>
+      <ellipse cx="286" cy="128" rx="7" ry="3.6" class="fell" fill="#8C5C37" transform="rotate(25 286 128)"/>
+      <ellipse cx="271" cy="140" rx="14" ry="16" class="fell" fill="#8C5C37"/>
+      <ellipse cx="261" cy="150" rx="10" ry="7.5" fill="#D8BF98"/>
+      <ellipse cx="253" cy="147" rx="4.4" ry="3.4" fill="#22150C"/>
+      <circle cx="265" cy="135" r="2.4" fill="#1A100A"/><circle cx="264.3" cy="134.2" r=".8" fill="#FFFFFF"/>
+      <path d="M260 131 l7 -2" stroke="#1A100A" stroke-width="1.3" stroke-linecap="round"/>
+      <g id="armB">
+        <path d="M257 170 L232 184 L237 193 L262 180Z" class="fell" fill="#8C5C37"/>
+        <circle cx="233" cy="190" r="5" fill="#2A1A10"/>
+        <circle id="handB" cx="230" cy="184" r="5.5" fill="#FFFFFF" stroke="#C9D6E6"/>
+      </g>
+      <g id="splB" class="splat" fill="#FFFFFF">
+        <circle cx="262" cy="142" r="9"/><circle cx="252" cy="136" r="4.5"/><circle cx="272" cy="148" r="5"/>
+        <circle cx="268" cy="130" r="3.5"/><circle cx="250" cy="150" r="3"/><circle cx="276" cy="136" r="2.4"/>
+      </g>
+    </g></g>
+
+    <circle id="sBall" r="6" fill="#FFFFFF" stroke="#C9D6E6" style="display:none"/>
+  </svg>`;
+}
+
+function schneeFlocken(flaeche){
+  const c = flaeche.querySelector("canvas"), g = c.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+  const groesse = ()=>{ w = c.clientWidth; h = c.clientHeight; c.width = w*dpr; c.height = h*dpr; g.setTransform(dpr,0,0,dpr,0,0); };
+  groesse(); window.addEventListener("resize", groesse);
+  const ruhig = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const f = Array.from({length: ruhig ? 25 : 90}, ()=>({
+    x: Math.random()*w, y: Math.random()*h, r: .7 + Math.random()*2.4,
+    v: 16 + Math.random()*42, p: Math.random()*6.28 }));
+  let zuletzt = performance.now();
+  (function tick(t){
+    if (!document.body.contains(c)){ window.removeEventListener("resize", groesse); return; }
+    const dt = Math.min(.05, (t - zuletzt)/1000); zuletzt = t;
+    g.clearRect(0, 0, w, h); g.fillStyle = "rgba(255,255,255,.85)";
+    for (const s of f){
+      s.y += s.v*dt; s.p += dt*1.3; s.x += Math.sin(s.p)*.35;
+      if (s.y > h + 4){ s.y = -4; s.x = Math.random()*w; }
+      g.beginPath(); g.arc(s.x, s.y, s.r, 0, 6.2832); g.fill();
+    }
+    requestAnimationFrame(tick);
+  })(zuletzt);
+}
+
+function schneeStarten(){
+  schneeTakteWeg();
+  S = {runde:0, siege:0, beste:schneeBesteLesen(), phase:"aus", start:0, gegner:0};
+  const o = vollbild("Schneeball-Duell", `
+    <div id="schneeflaeche">
+      ${schneeHintergrund()}
+      <canvas></canvas>
+      ${schneeFiguren()}
+      <div id="sGegner"></div>
+      <div id="sRuf"></div>
+      <div id="sStand"></div>
+    </div>
+    <div id="ende">
+      <h2 id="endeTitel"></h2>
+      <p id="endeText"></p>
+      <button id="nochmal">Noch einmal</button>
+    </div>`);
+  const fl = o.querySelector("#schneeflaeche");
+  schneeFlocken(fl);
+  fl.addEventListener("pointerdown", (ev)=>{ ev.preventDefault(); schneeTippen(); });
+  sGlocken([1319, 1568, 1760, 2093, 1760, 2093], .11);
+  schneeRunde();
+}
+
+function schneeRunde(){
+  const $ = (id)=>document.getElementById(id);
+  if (!S || !$("schneeflaeche")) return;
+  if (S.runde >= RENTIERE.length) return schneeEnde();
+  const r = RENTIERE[S.runde]; S.runde++;
+
+  ["ren","schm","armA","armB"].forEach(id=> $(id).classList.remove("getroffen","wurf"));
+  ["splA","splB"].forEach(id=> $(id).classList.remove("an"));
+  $("handA").style.display = ""; $("handB").style.display = "";
+  document.querySelectorAll("#ren .fell").forEach(el=> el.setAttribute("fill", r.fell));
+  $("sGegner").innerHTML = `<small>Gegner ${S.runde} von ${RENTIERE.length}</small><b>${r.name}</b><small>${r.wort}</small>`;
+  const ruf = $("sRuf"); ruf.className = ""; ruf.textContent = "bereithalten …";
+  $("sStand").textContent = `${S.siege} Treffer` + (S.beste ? ` · beste ${S.beste} ms` : "");
+
+  S.phase = "warten";
+  S.gegner = r.min + Math.random()*(r.max - r.min);
+  const warte = 1600 + Math.random()*2600;
+
+  // ab Runde 2 manchmal ein Fehlalarm
+  if (S.runde >= 2 && warte > 2400 && Math.random() < .55){
+    const tf = 500 + Math.random()*(warte - 1500);
+    schneeTakt(()=>{
+      if (S.phase !== "warten") return;
+      ruf.textContent = SCHNEE_FALLEN[Math.floor(Math.random()*SCHNEE_FALLEN.length)];
+      ruf.className = "wirf";
+      schneeTakt(()=>{ if (S && S.phase === "warten"){ ruf.className = ""; ruf.textContent = "bereithalten …"; } }, 650);
+    }, tf);
+  }
+  schneeTakt(()=>{
+    if (!S || S.phase !== "warten") return;
+    S.phase = "bereit"; S.start = performance.now();
+    ruf.className = "wirf"; ruf.textContent = "WIRF!";
+    schneeTakt(()=>{ if (S && S.phase === "bereit") renWirft(false); }, S.gegner);
+  }, warte);
+}
+
+function schneeTippen(){
+  if (!S) return;
+  if (S.phase === "warten") return renWirft(true);
+  if (S.phase !== "bereit") return;
+  const ms = Math.round(performance.now() - S.start);
+  if (ms < 90) return renWirft(true);          // geraten, nicht reagiert
+  S.phase = "fertig"; schneeTakteWeg();
+  if (S.beste === null || ms < S.beste){ S.beste = ms; schneeBesteSchreiben(ms); }
+  S.siege++;
+  const ruf = document.getElementById("sRuf");
+  ruf.className = "treffer"; ruf.textContent = `${ms} ms`;
+  schneeWurf("A", [129,177], [262,140], ()=>{
+    ruf.textContent = `${ms} ms · Volltreffer!`;
+    sGlocken([2093, 2637], .07);
+  });
+}
+
+function renWirft(zuFrueh){
+  if (!S) return;
+  S.phase = "fertig"; schneeTakteWeg();
+  const r = RENTIERE[S.runde - 1];
+  const ruf = document.getElementById("sRuf");
+  ruf.className = "";
+  ruf.textContent = zuFrueh ? "Zu früh geworfen!" : `${r.name} war schneller`;
+  schneeWurf("B", [230,184], [90,130], ()=>{
+    if (zuFrueh) ruf.textContent = "Zu früh – eingeseift!";
+  });
+}
+
+function schneeWurf(wer, von, nach, fertig){
+  const $ = (id)=>document.getElementById(id);
+  const arm = $("arm" + wer), hand = $("hand" + wer), ball = $("sBall");
+  const ziel = wer === "A" ? "ren" : "schm", spl = wer === "A" ? "splB" : "splA";
+  if (!arm || !ball) return;
+  arm.classList.add("wurf"); hand.style.display = "none";
+  sWusch();
+  ball.style.display = "";
+  const t0 = performance.now(), dauer = 300;
+  (function flug(t){
+    if (!document.body.contains(ball)) return;
+    const k = Math.min(1, (t - t0)/dauer);
+    ball.setAttribute("cx", von[0] + (nach[0]-von[0])*k);
+    ball.setAttribute("cy", von[1] + (nach[1]-von[1])*k - Math.sin(k*Math.PI)*30);
+    if (k < 1) return requestAnimationFrame(flug);
+    ball.style.display = "none";
+    $(spl).classList.add("an"); $(ziel).classList.add("getroffen");
+    sPlatsch();
+    if (navigator.vibrate && wer === "B") navigator.vibrate(40);
+    document.getElementById("sStand").textContent =
+      `${S.siege} Treffer` + (S.beste ? ` · beste ${S.beste} ms` : "");
+    fertig && fertig();
+    schneeTakt(schneeRunde, 1800);
+  })(t0);
+}
+
+function schneeEnde(){
+  const kasten = document.getElementById("ende");
+  if (!kasten || !S) return;
+  document.getElementById("endeTitel").textContent = `${S.siege} von ${RENTIERE.length}`;
+  document.getElementById("endeText").textContent =
+    (S.beste ? `Deine schnellste Hand: ${S.beste} ms. ` : "") +
+    (S.siege === RENTIERE.length ? "Alle Rentiere eingeseift – der Samichlaus ist stolz." :
+     S.siege >= 3 ? "Gut geworfen, Schmutzli." : "Die Rentiere lachen noch an Weihnachten.");
+  kasten.style.display = "flex";
+  if (S.beste) eintragen("schnee", S.beste);
+  document.getElementById("nochmal").onclick = ()=>{
+    kasten.style.display = "none";
+    S.runde = 0; S.siege = 0; schneeRunde();
   };
 }
 </script>
