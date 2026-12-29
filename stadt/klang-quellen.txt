@@ -1,0 +1,6 @@
+Dusty Gulch – Herkunft der Klänge
+
+Eigene Berechnung (physikalische Modelle, Formantstimmen, Raumhall): Schritte, Hufe, Schläge, Stimmen, Metall, Wind, Grillen, Feuer, Dampf, Glocke.
+Schüsse: eigene Berechnung mit einem Anteil der LibreOffice-Aufnahme "explos".
+Wiehern, Zugpfiff, Kuh, Applaus, Anstossen, Eule/Vogelstimmen: bearbeitete Aufnahmen aus der LibreOffice Gallery (libreoffice.org).
+Musik (praerie, saloon, kampf, auftrag, erledigt, fehl): eigene Stücke, gespielt mit den Instrumentenaufnahmen "TimGM6mb" von Tim Brechbill (GPL v2). Ein Teil der Vogelstimmen stammt ebenfalls daraus.

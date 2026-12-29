@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Dusty Gulch – Die Stadt</title>
+<meta name="claude:search" content="Ein 3D-Wildwest-Spiel im Browser mit offener Welt. Man läuft und reitet frei durch die Westernstadt Dusty Gulch, betritt Bank, Sheriffbüro, Laden und Kirche, prügelt sich im belebten Saloon mit Tanz und Kartenspiel und erledigt sechs Aufträge samt Duell. Warmes Abendlicht, Tafelberge, Tag und Nacht.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1a100a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dusty Gulch"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--papier:#ead9b4;--tinte:#22150c;--rost:#a8351f;--gold:#e2a52e;--schrift:Rockwell,"Rockwell Nova","Roboto Slab","Sitka Text",Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#1a100a;color:var(--papier);font:16px/1.4 var(--schrift);user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
+#welt{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+/* Titelbild */
+#titel{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:max(24px,env(safe-area-inset-top)) max(24px,6vw) max(32px,calc(env(safe-area-inset-bottom) + 20px));background:linear-gradient(to top,rgba(20,10,4,.86),rgba(20,10,4,.25) 48%,transparent 70%);transition:opacity .6s}
+#titel h1{margin:0;font-size:clamp(48px,11vw,124px);line-height:.9;font-weight:800;letter-spacing:-.01em;color:#f6e6c1;text-shadow:0 3px 0 #5a2413,0 8px 30px rgba(0,0,0,.5)}
+#titel p{margin:14px 0 22px;max-width:46ch;font-size:clamp(16px,2.1vw,20px);color:#f0dfba;text-shadow:0 1px 6px #000}
+#knoepfe{display:none;flex-wrap:wrap;gap:12px}
+.bereit #knoepfe{display:flex}.bereit #lade{display:none}
+.gross{min-height:54px;padding:12px 28px;background:var(--rost);color:#fff1d2;font-weight:700;font-size:19px;border-radius:3px;box-shadow:inset 0 0 0 2px rgba(255,235,195,.28),0 4px 0 #571508}
+.gross:hover{background:#bd4127}.gross:active{transform:translateY(3px);box-shadow:inset 0 0 0 2px rgba(255,235,195,.28),0 1px 0 #571508}
+a.gross{display:block;text-align:center;text-decoration:none}
+.gross.zwei{background:#4c3422;box-shadow:inset 0 0 0 2px rgba(255,235,195,.22),0 4px 0 #22150c}
+#lade{max-width:420px}#lade i{display:block;height:8px;margin-top:10px;background:rgba(255,235,195,.2)}#lbalk{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.spielt #titel{opacity:0;pointer-events:none}
+/* Anzeige */
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}.spielt #hud{opacity:1}
+#hud>*{position:absolute}
+#auftrag{left:max(18px,env(safe-area-inset-left));top:max(16px,env(safe-area-inset-top));max-width:min(330px,52vw);text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.55)}
+#auftrag b{display:block;font-size:18px;color:#ffe3a0}#auftrag span{font-size:15px;color:#fdf1d6}
+#rechts{right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));text-align:right;text-shadow:0 1px 3px #000}
+#mini{display:block;width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 3px #2a1a0e,0 0 0 5px #b98a4a,0 6px 18px rgba(0,0,0,.5);pointer-events:auto;cursor:pointer;margin-left:auto}
+#uhr{margin-top:10px;font-weight:700}#kopfgeld{color:#ff8b6b;font-weight:800}
+#stand{left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));text-shadow:0 1px 3px #000}
+#stand .balken{width:190px;height:9px;background:rgba(20,10,5,.6);margin-bottom:7px;box-shadow:0 0 0 1px rgba(20,10,5,.7)}#leben{height:100%;width:100%;background:#e9dcc0;transition:width .25s}
+.puste{height:5px!important;transition:opacity .3s;opacity:0}#puste{height:100%;width:100%;background:#7fb3c8}#gegner{left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);text-align:center;font-weight:700;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px #000}#gegner.an{opacity:1}#gegner .balken{width:min(280px,46vw);height:9px;margin-top:5px;background:rgba(20,10,5,.6)}#gegner i{display:block;height:100%;width:100%;background:#c9482c;transition:width .2s}
+#geld{font-size:21px;font-weight:800;color:#ffdc8a;margin-right:14px}#mun{font-size:16px}
+#kreuz{left:50%;top:50%;width:26px;height:26px;margin:-13px;opacity:0;transition:opacity .15s;background:linear-gradient(#fff5dc,#fff5dc) 50% 0/2px 8px,linear-gradient(#fff5dc,#fff5dc) 50% 100%/2px 8px,linear-gradient(#fff5dc,#fff5dc) 0 50%/8px 2px,linear-gradient(#fff5dc,#fff5dc) 100% 50%/8px 2px;background-repeat:no-repeat;filter:drop-shadow(0 0 1px #000)}#kreuz.an{opacity:.95}
+#treff{left:50%;top:50%;width:34px;height:34px;margin:-17px;opacity:0;transform:rotate(45deg);background:linear-gradient(#ff5a38,#ff5a38) 50% 0/3px 10px,linear-gradient(#ff5a38,#ff5a38) 50% 100%/3px 10px,linear-gradient(#ff5a38,#ff5a38) 0 50%/10px 3px,linear-gradient(#ff5a38,#ff5a38) 100% 50%/10px 3px;background-repeat:no-repeat}#treff.an{opacity:1}
+#hinweis{left:50%;bottom:21%;transform:translateX(-50%);padding:7px 14px;background:rgba(30,17,9,.78);border-radius:3px;opacity:0;transition:opacity .12s;white-space:nowrap;font-size:17px}#hinweis.an{opacity:1}
+kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);border-radius:3px;padding:1px 8px;margin-right:6px}
+#meldung{left:50%;top:21%;transform:translateX(-50%);width:max-content;max-width:86vw;text-align:center;font-size:18px;padding:8px 16px;background:rgba(30,17,9,.8);border-radius:3px;opacity:0;transition:opacity .3s}#meldung.an{opacity:1}#meldung.rot{background:rgba(130,30,14,.9)}
+#banner{left:0;right:0;top:27%;text-align:center;opacity:0;transition:opacity .5s;text-shadow:0 2px 10px #000}#banner.an{opacity:1}#banner b{display:block;font-size:clamp(34px,6.5vw,64px);line-height:1.05;color:#ffe6ae}#banner span{font-size:clamp(16px,2.2vw,21px)}
+#duell{left:0;right:0;top:20%;text-align:center;opacity:0;text-shadow:0 3px 14px #000}#duell.an{opacity:1}#duell b{font-size:clamp(76px,18vw,170px);line-height:1;color:#ffd25e}#duell span{font-size:clamp(22px,4vw,34px)}
+#marke{left:0;top:0;opacity:0;text-align:center;font-size:14px;font-weight:700;text-shadow:0 1px 3px #000}#marke i{display:block;width:16px;height:16px;margin:0 auto 3px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 0 2px #3a2110}
+/* Zurufe */
+#zurufe{position:fixed;inset:0;pointer-events:none;overflow:hidden}.blase{position:absolute;left:0;top:0;white-space:nowrap;transition:opacity .25s;font-size:16px;color:#fff3d9;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.8)}
+/* Gespräch */
+#dialog{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));transform:translate(-50%,16px);width:min(700px,calc(100vw - 28px));padding:18px 22px;background:var(--papier);color:var(--tinte);border-radius:4px;box-shadow:inset 0 0 0 2px #b8955c,inset 0 0 60px rgba(140,90,35,.3),0 12px 40px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.18s}
+#dialog.an{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#dname{font-weight:800;color:var(--rost);font-size:18px}#dtext{font-size:19px;margin:4px 0 14px}#dwahl{display:flex;flex-direction:column;gap:6px}
+#dwahl button{min-height:44px;text-align:left;padding:8px 14px;background:rgba(90,52,22,.13);border-radius:3px;font-weight:600}#dwahl button:hover{background:rgba(90,52,22,.28)}
+/* Karte, Pause, Blenden */
+.lage{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(18,9,4,.72);padding:18px}.lage.an{display:flex}
+#kbild{width:min(92vh,94vw);height:min(92vh,94vw);max-height:94vw;border-radius:3px;box-shadow:0 0 0 6px #5b3a20,0 20px 60px #000}
+#pause>div{width:min(430px,94vw);max-height:94vh;overflow:auto;background:#2c1b10;padding:24px;border-radius:4px;box-shadow:inset 0 0 0 2px #6d4a2a;display:grid;gap:10px;touch-action:pan-y}#pause h2{margin:0 0 4px;font-size:30px;color:#ffe3a0}#pause .gross{width:100%}#pause dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0 0;font-size:15px}#pause dt{font-weight:800;color:#ffdc8a}#pause dd{margin:0}
+#diag{margin:0 0 4px;font-size:13px;color:#cdb58a}
+#ende,#blende{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#120804;opacity:0;pointer-events:none;transition:opacity 1.2s;font-size:clamp(28px,6vw,56px);font-weight:800}#ende.an{opacity:.93;transition-delay:1.1s}#blende.an{opacity:1;transition-duration:.25s}
+/* Handy */
+#tasten,#stick{display:none}.handy.spielt #tasten{display:block}
+#tasten button,#b_menu{position:fixed;border-radius:50%;background:rgba(36,20,10,.55);box-shadow:inset 0 0 0 2px rgba(255,232,188,.4);color:#fff0d0;font-size:14px;font-weight:700;touch-action:none;pointer-events:auto}
+#b_menu{display:none;left:50%;margin-left:-22px;top:max(10px,env(safe-area-inset-top));width:44px;height:44px}.spielt #b_menu{display:block}
+#tasten{--r:max(18px,env(safe-area-inset-right));--b:max(22px,calc(env(safe-area-inset-bottom) + 8px))}
+#b_feuer{right:var(--r);bottom:calc(var(--b) + 66px);width:82px;height:82px;background:rgba(150,42,22,.72)!important}#b_ziel{right:calc(var(--r) + 92px);bottom:calc(var(--b) + 40px);width:62px;height:62px}#b_ziel.ein{background:rgba(226,165,46,.8);color:#22150c}
+#akt{right:calc(var(--r) + 76px);bottom:calc(var(--b) + 112px);width:66px;height:66px;line-height:1.1;padding:2px;overflow:hidden;font-size:13px!important}#akt.hell{background:rgba(226,165,46,.86);color:#22150c}
+#b_spr{right:var(--r);bottom:var(--b);width:58px;height:58px}#b_lad{right:var(--r);bottom:calc(var(--b) + 158px);width:54px;height:54px}#b_pf{right:calc(var(--r) + 164px);bottom:var(--b);width:54px;height:54px}#b_zur{right:calc(var(--r) + 64px);bottom:calc(var(--b) + 186px);width:54px;height:54px}
+#b_zieh{right:calc(var(--r) + 156px);bottom:calc(var(--b) + 78px);width:58px;height:58px}
+#stick.an{display:block}#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(36,20,10,.35);box-shadow:inset 0 0 0 2px rgba(255,232,188,.4);pointer-events:none}#stick.renn{box-shadow:inset 0 0 0 4px var(--gold)}#knopf{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,232,188,.65)}
+.handy #hinweis{display:none}.handy #stand{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 104px)}.handy #stand .balken{width:130px}.handy #mini{width:104px;height:104px}.handy.redet #tasten{display:none}.handy #auftrag{max-width:min(320px,38vw)}.handy #auftrag b{font-size:15px}.handy #auftrag span{font-size:13px;line-height:1.3;display:block}.handy .pc{display:none}body:not(.handy) .hd{display:none}
+@media(max-height:480px){.handy #stand{top:calc(max(10px,env(safe-area-inset-top)) + 84px)}#titel h1{font-size:52px}#dtext{font-size:16px;margin-bottom:8px}#dialog{padding:10px 16px;bottom:8px}#dwahl{flex-flow:row wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="welt" tabindex="-1" aria-label="3D-Ansicht der Westernstadt"></canvas>
+<div id="hud">
+  <div id="auftrag"></div>
+  <div id="rechts"><canvas id="mini" width="264" height="264" aria-label="Karte öffnen"></canvas><div id="uhr"></div><div id="kopfgeld"></div></div>
+  <div id="stand"><div class="balken"><div id="leben"></div></div><div class="balken puste"><div id="puste"></div></div><span id="geld"></span><span id="mun"></span></div>
+  <div id="gegner"><span></span><div class="balken"><i></i></div></div><div id="kreuz"></div><div id="treff"></div><div id="hinweis"></div><div id="marke"><i></i><span></span></div>
+  <div id="meldung" role="status"></div><div id="banner"></div><div id="duell"></div>
+</div>
+<div id="zurufe" aria-hidden="true"></div>
+<div id="stick"><div id="knopf"></div></div>
+<div id="tasten"><button id="b_feuer">Schlag</button><button id="b_ziel">Deckung</button><button id="b_zieh">Ziehen</button><button id="akt">Aktion</button><button id="b_spr">Sprung</button><button id="b_lad">Laden</button><button id="b_pf">Pfiff</button><button id="b_zur" hidden>Waffe</button></div>
+<button id="b_menu" aria-label="Menü">Menü</button>
+<div id="dialog"><div id="dname"></div><div id="dtext"></div><div id="dwahl"></div></div>
+<div id="karte" class="lage"><canvas id="kbild"></canvas></div>
+<div id="pause" class="lage"><div>
+  <h2>Rast am Wegrand</h2>
+  <p id="diag"></p>
+  <button class="gross" id="p_weiter">Weiterreiten</button>
+  <button class="gross zwei" id="p_musik"></button><button class="gross zwei" id="p_ton"></button><button class="gross zwei" id="p_gut"></button><a class="gross zwei" id="p_arcade" href="../index.html" hidden>Zur Arcade</a>
+  <dl class="pc"><dt>W A S D</dt><dd>laufen und reiten</dd><dt>Maus</dt><dd>umsehen</dd><dt>Umschalt</dt><dd>rennen, galoppieren</dd><dt>E</dt><dd>reden, auf- und absteigen</dd><dt>H</dt><dd>nach dem Pferd pfeifen</dd><dt>X</dt><dd>Waffe ziehen oder wegstecken</dd><dt>O / P</dt><dd>linke und rechte Faust: Jab und Gerade</dd><dt>+ A oder D</dt><dd>Haken</dd><dt>+ S</dt><dd>Aufwärtshaken</dd><dt>Leertaste</dt><dd>springen, im Kampf ausweichen (mit A oder D zur Seite)</dd><dt>Linksklick</dt><dd>mit Waffe schiessen, sonst schlagen</dd><dt>Rechtsklick</dt><dd>Deckung, mit Waffe zielen</dd><dt>R / Q</dt><dd>nachladen, Waffe wechseln</dd><dt>M</dt><dd>Karte</dd></dl>
+  <dl class="hd"><dt>Links</dt><dd>Finger ziehen zum Laufen, weit nach oben zum Rennen</dd><dt>Rechts</dt><dd>Finger ziehen zum Umsehen</dd><dt>Aktion</dt><dd>reden, auf- und absteigen</dd><dt>Ziehen</dt><dd>Waffe in die Hand nehmen, sonst kämpfst du mit den Fäusten</dd><dt>Pfiff</dt><dd>ruft dein Pferd</dd><dt>Karte</dt><dd>oben rechts antippen</dd></dl>
+</div></div>
+<div id="ende"><span>Du wurdest erwischt</span></div><div id="blende"><span></span></div>
+<div id="titel">
+  <h1>Dusty Gulch</h1>
+  <p>Eine offene Westernstadt. Geh, wohin du willst: in den Saloon, zum Sheriff, über die Brücke zur Ranch oder hinaus in die Wüste.</p>
+  <div id="lade"><span id="ltext">Wird geladen …</span><i><span id="lbalk"></span></i></div>
+  <div id="knoepfe"><button class="gross" id="t_weiter" hidden>Weiterspielen</button><button class="gross" id="t_neu">Neu beginnen</button><button class="gross zwei" id="t_inst" hidden>Installieren</button></div>
+</div>
+<script>
+{ /* Nur auf der eigenen Seite: Link zur Arcade und Installation als App */
+  const eigen=/github\.io$/.test(location.hostname), lokal=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  if(eigen||lokal||location.protocol==="file:") document.getElementById("p_arcade").hidden=false;
+  if((eigen||lokal)&&"serviceWorker" in navigator){
+    for(const [rel,href] of [["manifest","manifest.webmanifest"],["apple-touch-icon","icon-180.png"],["icon","icon-192.png"]]){ const l=document.createElement("link"); l.rel=rel; l.href=href; document.head.appendChild(l); }
+    addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+    const knopf=document.getElementById("t_inst"); let frage=null;
+    addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); frage=e; knopf.hidden=false; });
+    addEventListener("appinstalled",()=>{ knopf.hidden=true; });
+    knopf.onclick=async()=>{ if(!frage) return; frage.prompt(); await frage.userChoice; frage=null; knopf.hidden=true; };
+  }
+}
+</script>
+<script src="engine.js"></script><script src="figuren.js"></script><script src="bild.js"></script><script src="welt.js"></script><script src="ton.js"></script><script src="boxen.js"></script><script src="saloon.js"></script><script src="spiel.js"></script>
+<script src="klang-geraeusche.js" defer></script><script src="klang-musik.js" defer></script>
+</body>
+</html>

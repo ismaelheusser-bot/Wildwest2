@@ -4559,6 +4559,18 @@ const SPIELE = [
 
 /* ---------- Menü ---------- */
 const regal = document.getElementById("regal");
+SPIELE.unshift({
+  id:"stadt", name:"Die Stadt", marke:"3D · Offene Welt",
+  text:"Geh frei durch Dusty Gulch: Saloon, Bank, Sheriff, Ranch und Mine. Reiten, reden, sechs Aufträge.",
+  netz:false,
+  bild:`<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#1A130D"/>
+    <circle cx="44" cy="17" r="7" fill="#E8A33D"/>
+    <path d="M6 50V26h4v-5h12v5h4v24z M34 50V32h20v18z" fill="#B5533F"/>
+    <path d="M26 50V20l5-8 5 8v30z" fill="#E8C88E"/>
+    <path d="M12 50V39h7v11z M29 50v-8h4v8z M40 50v-9h7v9z" fill="#1A130D"/>
+    <path d="M4 50h52v3H4z" fill="#E8A33D"/></svg>`,
+  start:()=>{ location.href = "stadt/index.html"; }
+});
 SPIELE.splice(1, 0, {
   id:"ritt", name:"Präriereiter", marke:"3D · Sechs Level",
   text:"Sechs Städte, steigendes Tempo: springen, ducken, Hufeisen sammeln – ab Stadt 2 mit Gewehr.",
