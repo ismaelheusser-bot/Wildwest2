@@ -101,12 +101,12 @@ const TEILE={
       let q=smin(kap(a,y,z,.104,.05,-.045,.106,.05,.02,.041,.044),kap(a,y,z,.106,.045,.03,.121,.03,.17,.045,.027),.03); d=smin(d,q,.045); d=smax(d,.014-y,.006); d=Math.min(d,qua(a,y,z,.104,.016,-.058,.03,.016,.026,.006)); d=Math.min(d,Math.max(qua(a,y,z,.111+(z-.06)*.07,.011,.075,.046,.007,.125,.006),kap(a,y,z,.106,.01,0,.121,.01,.16,.047,.034)));
       return d; }},
   weste:{ m:4, g:"rumpf", s:.0105, lo:[-.24,.93,-.19], hi:[.24,1.56,.2], fn:(x,y,z,p)=>{ const a=Math.abs(x); let d=rumpf(x,y,z,p.f)-.021-smooth(1.2,1.0,y)*.012; if(Math.abs(d)<.04) d+=falten(x,y,z,11,.007); d=smax(d,-(kap(a,y,z,.215,1.5,-.01,.19,1.3,-.01,.075,.062)),.012); if(z>-.01) d=smax(d,.004+Math.max(y-1.27,0)*.36+Math.max(1.06-y,0)*.3-a,.006); d=smax(d,.985-y-.05*smooth(.1,0,a)*(z>0?1:0),.006); return smax(d,y-1.5+Math.max(-z,0)*-.25,.01); }},
-  mantel:{ m:5, g:"mantel", s:.0135, lo:[-.62,.26,-.33], hi:[.62,1.6,.32], fn:(x,y,z,p)=>{ const a=Math.abs(x),un=p.lang?.3:.74; let d=rumpf(x,y,z,0)-.041; const au=smin(d,arm(x,y,z,.029,0),.055);
+  mantel:{ m:5, g:"mantel", s:.0115, lo:[-.62,.26,-.33], hi:[.62,1.6,.32], fn:(x,y,z,p)=>{ const a=Math.abs(x),un=p.lang?.3:.74; let d=rumpf(x,y,z,0)-.041; const au=smin(d,arm(x,y,z,.029,0),.055);
       const t=clamp((1.1-y)/.8,0,1), rx=.178+t*.12,rz=.142+t*.125; const w=Math.atan2(x,z); const ro=(Math.hypot(x/rx,(z+.012)/rz)-1)*Math.min(rx,rz)*.9-Math.sin(w*7+2)*.011*t-Math.sin(w*3+y*2)*.01*t; let sk=Math.max(ro,-(ro+Math.max(.02,p.dick)),y-1.13,un-y);
       let q=y>1.13?au:smin(Math.max(au,1.05-y),sk,.03); const u=(a-J.hL[0])*ARM[0]+(y-J.hL[1])*ARM[1]; q=Math.max(q,u-.004); if(Math.abs(q)<.05) q+=falten(x,y,z,10,.011);
       const of=.022+Math.max(y-1.2,0)*.3+t*.05; if(z>0) q=smax(q,of-a,.008);
       /* Kragen und Revers */
-      const kr=Math.max(Math.abs(rumpf(x,y,z,0)-.053)-.009,1.4-y,y-1.545-.02*smooth(.02,-.06,z), z>0?of+.004-a:-1); const rv=Math.max(Math.abs(rumpf(x,y,z,0)-.051)-.008,1.24-y,y-1.46,of-a,a-of-.052*smooth(1.24,1.4,y),-z); return Math.min(q,kr,rv); }},
+      const kr=Math.max(rumpf(x,y,z,0)-.030-.034*smooth(1.36,1.47,y),1.35-y,y-1.545-.02*smooth(.02,-.06,z), z>0?of+.004-a:-1); const rv=Math.max(rumpf(x,y,z,0)-.030-.031*smooth(1.2,1.3,y)*smooth(.085,.05,a-of),1.19-y,y-1.46,of-a,-z); return smin(smin(q,kr,.006),rv,.006); }},
   kleid:{ m:10, g:"kleid", s:.0145, lo:[-.6,.02,-.46], hi:[.6,1.56,.46], fn:(x,y,z,p)=>{ const a=Math.abs(x); let d=rumpf(x,y,z,1)-.012; let ar=arm(x,y,z,.014,1); ar=smin(ar,ell(a,y,z,.198,1.392,-.012,.06,.062,.06),.03); d=smin(d,ar,.035); const u=(a-J.hL[0])*ARM[0]+(y-J.hL[1])*ARM[1]; d=Math.max(d,u+.01,1.0-y);
       const t=clamp((1.09-y)/1.05,0,1),r=.118+Math.pow(t,.62)*.265,w=Math.atan2(x,z); let sk=(Math.hypot(x,(z+.02*t)*1.06)-r)*.88-(Math.sin(w*13)*.013+Math.sin(w*5+1)*.013)*Math.sqrt(t); sk=Math.max(sk,-(sk+Math.max(.03,p.dick)),y-1.09,.035-y); const sm=Math.max(Math.abs(y-.2)-.012,Math.abs(sk)-.012); d=smin(d,sk,.02); d=Math.min(d,Math.max(sk-.006,Math.abs(y-.17)-.016));
       if(Math.abs(d)<.04) d+=falten(x,y,z,14,.008); d=Math.max(d,y-1.525); return d; }},
@@ -193,10 +193,10 @@ const PFERD={
   maehne:{m:18,s:.0135,lo:[-.18,1.24,.2],hi:[.2,2.16,1.3],fn:(x,y,z)=>{ let d=9; for(let i=0;i<12;i++){ const t=i/11,py=lerp(1.58,2.07,t),pz=lerp(.36,.98,t)-.03; d=smin(d,kap(x,y,z,.0,py,pz,.13-.03*t+.012*Math.sin(i*2),py-.27-.04*Math.sin(i*5),pz+.05+.02*Math.sin(i*3),.046,.018),.05); } d=smin(d,kap(x,y,z,0,2.04,1.06,.012,1.86,1.2,.03,.008),.03); return d+n3(x*70,y*12,z*70)*.03; }},
   schweif:{m:18,s:.0155,lo:[-.14,.4,-1.2],hi:[.14,1.45,-.78],fn:(x,y,z)=>{ let d=smin(kap(x,y,z,0,1.385,-.87,0,1.2,-.99,.034,.056),kap(x,y,z,0,1.2,-.99,0,.55,-.99,.06,.03),.05); return d+n3(x*60,y*8,z*60)*.03; }},
   auge:{m:19,s:.0085,lo:[-.12,1.84,1.12],hi:[.12,1.92,1.2],fn:(x,y,z)=>kug(Math.abs(x),y,z,.0835,1.878,1.16,.0225)},
-  decke:{m:20,s:.0165,lo:[-.34,.95,-.36],hi:[.34,1.56,.36],fn:(x,y,z)=>{ const b=pferdKoerper(x,y,z); return Math.max(Math.abs(b-.012)-.009,Math.abs(z)-.31,1.05-y); }},
-  sattel:{m:21,s:.0135,lo:[-.36,.6,-.32],hi:[.36,1.78,.34],fn:(x,y,z)=>{ const a=Math.abs(x),b=pferdKoerper(x,y,z); let d=Math.max(Math.abs(b-.032)-.014,Math.hypot((z+.0)/.24,(y-1.5)/.3)*.24-.24); 
+  decke:{m:20,s:.0165,lo:[-.34,.95,-.36],hi:[.34,1.56,.36],fn:(x,y,z)=>{ const b=pferdKoerper(x,y,z); return Math.max(b-.022,Math.abs(z)-.31,1.05-y); }},
+  sattel:{m:21,s:.0135,lo:[-.36,.6,-.32],hi:[.36,1.78,.34],fn:(x,y,z)=>{ const a=Math.abs(x),b=pferdKoerper(x,y,z); let d=Math.max(b-.047,Math.hypot((z+.0)/.24,(y-1.5)/.3)*.24-.24); 
       let sitz=ell(x,y,z,0,1.55,-.02,.13,.05,.22); sitz=smin(sitz,ell(x,y,z,0,1.6,-.215,.15,.085,.035),.05); sitz=smin(sitz,kap(x,y,z,0,1.55,.17,0,1.655,.2,.06,.018),.05); sitz=smin(sitz,ell(x,y,z,0,1.665,.205,.026,.014,.028),.012); d=smin(d,sitz,.04);
-      const f=Math.max(Math.abs(b-.045)-.009,Math.abs(z-.03)-.1+(1.3-y)*.05,.88-y,y-1.5); d=Math.min(d,f); const g=Math.max(Math.abs(b-.012)-.008,Math.abs(z-.17)-.035); d=Math.min(d,g);
+      const f=Math.max(b-.056,Math.abs(z-.03)-.1+(1.3-y)*.05,.88-y,y-1.5); d=Math.min(d,f); const g=Math.max(b-.024,Math.abs(z-.17)-.035); d=Math.min(d,g);
       const bu=Math.max(Math.abs(Math.hypot(z-.03,(y-.78)*.9)-.06)-.011,Math.abs(a-.315)-.03); return Math.min(d,bu,kap(a,y,z,.3,.9,.03,.315,.84,.03,.014,.012)); }},
   zaum:{m:21,s:.0095,lo:[-.12,1.6,.95],hi:[.12,2.05,1.5],fn:(x,y,z)=>{ const b=pferdKoerper(x,y,z); const sh=Math.abs(b-.004)-.0055; const u=(y-1.92)*-.61+(z-1.08)*.79,v=(y-1.92)*.79+(z-1.08)*.61; return Math.max(sh,Math.min(Math.abs(u-.26)-.013,Math.abs(u-.015-v*.35)-.012,Math.max(Math.abs(v+.045)-.01,-u,u-.27))); }}
 };

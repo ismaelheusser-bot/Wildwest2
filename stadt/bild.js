@@ -22,7 +22,7 @@ const SZ={ stat:[], dyn:[], inst:[], figs:[], lampen:[], teil:[], himmel:true, b
 function bildInit(){
   GX.prog("stat",VS_STAT,FS_STAT); GX.prog("statT",VS_STAT,FS_TIEFE); GX.prog("inst",VS_STAT,FS_STAT,"#define INST\n"); GX.prog("instT",VS_STAT,FS_TIEFE,"#define INST\n");
   GX.prog("boden",VS_BODEN,FS_BODEN); GX.prog("fig",VS_FIG,FS_FIG); GX.prog("figT",VS_FIG,FS_LEER); GX.prog("himmel",VS_VOLL,FS_HIMMEL); GX.prog("teil",VS_PART,FS_PART);
-  GX.prog("ao",VS_VOLL,FS_AO); GX.prog("hell",VS_VOLL,FS_HELL); GX.prog("weich",VS_VOLL,FS_WEICH); GX.prog("bild",VS_VOLL,FS_BILD);
+  GX.prog("ao",VS_VOLL,FS_AO); GX.prog("hell",VS_VOLL,FS_HELL); GX.prog("weich",VS_VOLL,FS_WEICH); GX.prog("bild",VS_VOLL,FS_BILD); GX.prog("scharf",VS_VOLL,FS_SCHARF);
   const gl=GX.gl; SZ.pb=gl.createBuffer(); SZ.pv=gl.createVertexArray(); gl.bindVertexArray(SZ.pv); gl.bindBuffer(gl.ARRAY_BUFFER,SZ.pb); gl.bufferData(gl.ARRAY_BUFFER,600*32,gl.DYNAMIC_DRAW);
   for(let i=0;i<2;i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16); gl.vertexAttribDivisor(i,1); } gl.bindVertexArray(null); SZ.pd=new Float32Array(600*8);
 }
@@ -32,12 +32,13 @@ const EINS=M4.id();
 function schattenMatrix(mitte,r,s,tief){ const L=LICHT.richt,up=Math.abs(L[1])>.98?[0,0,1]:[0,1,0]; const v0=M4.look(L,[0,0,0],up); const c=M4.dir(v0,mitte),q=2*r/s; const sx=Math.round(c[0]/q)*q,sy=Math.round(c[1]/q)*q;
   const v=new Float32Array(v0); v[12]=-sx; v[13]=-sy; v[14]=-c[2]-tief*.55; return M4.mul(M4.ortho(r,r,0,tief),v); }
 function zeichneSzene(vp,schatten,ebene){
-  const gl=GX.gl,P=ebenen(vp),T=schatten?"T":""; let u=GX.nutze("stat"+T); gl.uniformMatrix4fv(u.uVP,false,vp); gl.uniformMatrix4fv(u.uMod,false,EINS);
+  const gl=GX.gl,P=ebenen(vp),T=schatten?"T":""; let u=GX.nutze("stat"+T); gl.uniformMatrix4fv(u.uVP,false,vp); gl.uniformMatrix4fv(u.uMod,false,EINS); if(!schatten) gl.uniform1f(u.uKante,0);
   /* von vorn nach hinten: Verdecktes muss nicht berechnet werden */ if(!schatten&&SZ.auge){ const e=SZ.auge; for(const n of SZ.stat) n.weit=n.fern?1e9:Math.max(n.mn[0]-e[0],0,e[0]-n.mx[0])+Math.max(n.mn[2]-e[2],0,e[2]-n.mx[2]); SZ.stat.sort((a,b)=>a.weit-b.weit); }
   for(const n of SZ.stat){ if(!sicht(P,n.mn,n.mx)||(schatten&&n.fern)) continue; gl.bindVertexArray(n.vao); gl.drawElements(gl.TRIANGLES,n.anz,gl.UNSIGNED_INT,0); }
   for(const d of SZ.dyn){ if(d.aus) continue; gl.uniformMatrix4fv(u.uMod,false,d.m); gl.bindVertexArray(d.n.vao); gl.drawElements(gl.TRIANGLES,d.n.anz,gl.UNSIGNED_INT,0); }
-  u=GX.nutze("inst"+T); gl.uniformMatrix4fv(u.uVP,false,vp);
+  u=GX.nutze("inst"+T); gl.uniformMatrix4fv(u.uVP,false,vp); const kante=!schatten&&!!GX.z.ms; if(!schatten) gl.uniform1f(u.uKante,kante?1:0); if(kante) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for(const n of SZ.inst){ const zahl=schatten?(ebene||SZ.drin?0:n.nah||0):n.zahl; if(!zahl||(schatten&&n.klein)||(SZ.drin&&n.klein)) continue; gl.bindVertexArray(n.netz.vao); gl.drawElementsInstanced(gl.TRIANGLES,n.netz.anz,gl.UNSIGNED_INT,0,zahl); }
+  if(kante) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   u=GX.nutze("fig"+T); gl.uniformMatrix4fv(u.uVP,false,vp);
   for(const f of SZ.figs){ const x=f.m[12],y=f.m[13],z=f.m[14],r=f.r||1.4; if(!sicht(P,[x-r,y-.5,z-r],[x+r,y+r*1.7,z+r])) continue; const d=f.d||0; if(schatten&&(d>(ebene?40:22)||(ebene&&SZ.drin))) continue;
     const L=f.modell[schatten?2:d>(SZ.drin?7:GX.gut?15:9)?2:d>(SZ.drin?2.6:GX.gut?4.5:3)?1:0]; gl.uniformMatrix4fv(u.uMod,false,f.m); gl.uniformMatrix4fv(u.uK,false,f.K); gl.uniform2f(u.uFaust,f.faust?f.faust[0]:0,f.faust?f.faust[1]:0); if(!schatten){ gl.uniform3fv(u.uPal,f.pal); gl.uniform4fv(u.uArt,f.art); } gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES,L.anz,gl.UNSIGNED_INT,0); }
@@ -69,7 +70,8 @@ function zeichne(cam,t){ /* cam: {pos,blick,fov} */
   if(ao){ T(7,Z.td); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.ao.f); gl.viewport(0,0,Z.ao.w,Z.ao.h); u=GX.nutze("ao"); gl.uniformMatrix4fv(u.uPI,false,M4.inv(proj)); gl.uniform2f(u.uPS,proj[0]*.5,proj[5]*.5); GX.voll(); }
   gl.viewport(0,0,Z.b1.w,Z.b1.h); T(6,Z.farbe.t); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b1.f); GX.nutze("hell"); GX.voll();
   u=GX.nutze("weich"); T(6,Z.b1.t); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b2.f); gl.uniform2f(u.uD,1.3/Z.b1.w,0); GX.voll(); T(6,Z.b2.t); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b1.f); gl.uniform2f(u.uD,0,1.3/Z.b1.h); GX.voll();
-  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,w,h); T(6,Z.farbe.t); T(8,Z.ao.t); T(9,Z.b1.t); u=GX.nutze("bild"); gl.uniform1f(u.uExp,SZ.belicht); gl.uniform1f(u.uMitAO,ao?1:0); gl.uniform4f(u.uRot,.35,.02,.0,SZ.rot); GX.voll();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,Z.ldr.f); gl.viewport(0,0,w,h); T(6,Z.farbe.t); T(8,Z.ao.t); T(9,Z.b1.t); u=GX.nutze("bild"); gl.uniform1f(u.uExp,SZ.belicht); gl.uniform1f(u.uMitAO,ao?1:0); gl.uniform4f(u.uRot,.35,.02,.0,SZ.rot); GX.voll();
+  gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,GX.aus[0],GX.aus[1]); T(6,Z.ldr.t); u=GX.nutze("scharf"); gl.uniform1f(u.uGlatt,Z.ms?0:1); gl.uniform1f(u.uSch,w>=GX.aus[0]*.98?.1:.15); GX.voll();
   T(6,null);T(7,null);T(8,null);T(9,null); SZ.vp=vp; GX.zaun=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush();
 }
 /* Ist die Grafikkarte mit dem letzten Bild noch beschäftigt? Dann kein neues Bild in die Schlange stellen. */

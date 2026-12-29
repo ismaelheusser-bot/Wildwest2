@@ -117,13 +117,18 @@ const GX = {
     const gl = this.gl = cv.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"high-performance"});
     if(!gl) return false;
     this.cv=cv; this.gut=gut;
+    { /* Welche Grafikkarte rechnet? stark = eigene Karte, mittel = eingebauter Chip, keine = Browser rechnet ohne Grafikkarte */
+      let n=""; try{ const e=gl.getExtension("WEBGL_debug_renderer_info"); n=String(gl.getParameter(e?e.UNMASKED_RENDERER_WEBGL:gl.RENDERER)||""); }catch(e){}
+      const m=n.match(/^ANGLE \([^,]*,\s*(.+?)(?:\s*\(0x[0-9a-f]+\))?(?:\s+Direct3D.*|,.*)?\)$/i); this.karte=(m?m[1]:n).replace(/^ANGLE Metal Renderer:\s*/i,"").replace(/\((R|TM)\)/gi,"").replace(/\s+/g," ").trim()||"unbekannt";
+      this.klasse=/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n)?"keine":/nvidia|geforce|quadro|\brtx\b|\bgtx\b|radeon (rx|pro)|\barc\b.*\b[ab]\d{3}|apple m\d/i.test(n)?"stark":"mittel";
+      this.rein=gut?(this.klasse==="stark"?16:8):2; }
     this.hdr = !!(gl.getExtension("EXT_color_buffer_float")||gl.getExtension("EXT_color_buffer_half_float"));
     this.aniso = gl.getExtension("EXT_texture_filter_anisotropic");
     this.ubo=gl.createBuffer(); this.uboD=new Float32Array(32+9*4+80);
     gl.bindBuffer(gl.UNIFORM_BUFFER,this.ubo); gl.bufferData(gl.UNIFORM_BUFFER,this.uboD.byteLength,gl.DYNAMIC_DRAW);
     gl.bindBufferBase(gl.UNIFORM_BUFFER,0,this.ubo);
     this.leerVAO=gl.createVertexArray();
-    this.schattenInit(gut?2048:1024, gut?2048:1024);
+    { const s=gut?(this.klasse==="stark"?4096:2048):1024; this.schattenInit(s,s); }
     return true;
   },
   prog(name,vs,fs,defs=""){
@@ -168,10 +173,12 @@ const GX = {
   },
   fbo(w,h,fmt,unit){ const gl=this.gl,t=this.tex(w,h,fmt,unit),f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f);
     gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0); return {t,f,w,h}; },
-  msaa:4,
-  groesse(w,h){
-    const gl=this.gl; w=Math.max(2,Math.round(w)); h=Math.max(2,Math.round(h));
-    if(w===this.breite&&h===this.hoehe&&this.msaa===this._ms) return; this._ms=this.msaa; this.breite=w; this.hoehe=h; this.cv.width=w; this.cv.height=h;
+  msaa:4, aus:[0,0],
+  /* w,h: so fein wird gerechnet; aw,ah: Pixel des Bildschirms */
+  groesse(w,h,aw=w,ah=h){
+    const gl=this.gl; w=Math.max(2,Math.round(w)); h=Math.max(2,Math.round(h)); aw=Math.max(2,Math.round(aw)); ah=Math.max(2,Math.round(ah));
+    if(aw!==this.aus[0]||ah!==this.aus[1]){ this.aus=[aw,ah]; this.cv.width=aw; this.cv.height=ah; }
+    if(w===this.breite&&h===this.hoehe&&this.msaa===this._ms) return; this._ms=this.msaa; this.breite=w; this.hoehe=h;
     if(this.z){ for(const o of this.z.weg) o(); }
     const fmt=this.hdr?gl.RGBA16F:gl.RGBA8, weg=[];
     const F=(w,h,f,u)=>{ const o=this.fbo(w,h,f,u); weg.push(()=>{gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f);}); return o; };
@@ -186,7 +193,7 @@ const GX = {
       if(gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE) ms=f;
       weg.push(()=>{gl.deleteFramebuffer(f);gl.deleteRenderbuffer(c);gl.deleteRenderbuffer(d);}); }
     const hw=Math.max(1,w>>1),hh=Math.max(1,h>>1),qw=Math.max(1,w>>2),qh=Math.max(1,h>>2);
-    this.z={weg,farbe,td,ms,ao:F(hw,hh,gl.RGBA8,8),b1:F(qw,qh,fmt,9),b2:F(qw,qh,fmt,9)};
+    this.z={weg,farbe,td,ms,ldr:F(w,h,gl.RGBA8,6),ao:F(hw,hh,gl.RGBA8,8),b1:F(qw,qh,fmt,9),b2:F(qw,qh,fmt,9)};
   },
   voll(){ const gl=this.gl; gl.bindVertexArray(this.leerVAO); gl.drawArrays(gl.TRIANGLES,0,3); }
 };
@@ -246,31 +253,31 @@ void main(){
 }`;
 const FS_NRM = `
 in vec2 vUV; out vec4 o; uniform int uL; uniform sampler2DArray uAlb;
-float H(ivec2 p){ return texelFetch(uAlb,ivec3(p&511,uL),0).a; }
+float H(ivec2 p){ return texelFetch(uAlb,ivec3(p&(GR-1),uL),0).a; }
 void main(){
   ivec2 p=ivec2(gl_FragCoord.xy); float k[16]=float[16](1.2,3.4,4.4,3.,5.,5.,2.2,3.5,3.2,2.4,3.2,6.,1.6,2.,0.,0.);
   float ro[16]=float[16](.75,.72,.85,.8,.88,.5,.95,.88,.95,.95,.95,.9,.5,.92,.9,.9);
-  float a=H(p+ivec2(1,0))-H(p-ivec2(1,0)),b=H(p+ivec2(0,1))-H(p-ivec2(0,1)); vec3 n=normalize(vec3(-a*k[uL],-b*k[uL],1.));
-  float m=0.; for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) m+=H(p+ivec2(i,j)*5); float hv=clamp(1.+(H(p)-m/9.)*1.6,.45,1.);
+  float a=H(p+ivec2(1,0))-H(p-ivec2(1,0)),b=H(p+ivec2(0,1))-H(p-ivec2(0,1)); float fk=float(GR)/512.; fk=mix(1.,fk,.75); vec3 n=normalize(vec3(-a*k[uL]*fk,-b*k[uL]*fk,1.));
+  float m=0.; for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++) m+=H(p+ivec2(i,j)*(GR*5/512)); float hv=clamp(1.+(H(p)-m/9.)*1.6,.45,1.);
   if(uL>13){n=vec3(0,0,1);hv=1.;}
   o=vec4(n.xy*.5+.5,hv,ro[uL]);
 }`;
 
 function materialienBauen(){
-  const gl=GX.gl, S=512, N=16;
+  const gl=GX.gl, S=Math.min(GX.gut&&GX.klasse!=="keine"?1024:512,gl.getParameter(gl.MAX_TEXTURE_SIZE)), N=16;
   const mk=(fmt,unit)=>{ const t=gl.createTexture(); gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);
-    gl.texStorage3D(gl.TEXTURE_2D_ARRAY,10,fmt,S,S,N);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY,Math.log2(S)+1,fmt,S,S,N);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-    if(GX.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY,GX.aniso.TEXTURE_MAX_ANISOTROPY_EXT,4); return t; };
+    if(GX.aniso) gl.texParameterf(gl.TEXTURE_2D_ARRAY,GX.aniso.TEXTURE_MAX_ANISOTROPY_EXT,GX.rein); return t; };
   const alb=mk(gl.SRGB8_ALPHA8,0), nrm=mk(gl.RGBA8,1);
-  GX.prog("mat",VS_VOLL,FS_MAT,"#define TAUX 6.28318530718\n"); GX.prog("nrm",VS_VOLL,FS_NRM);
+  GX.prog("mat",VS_VOLL,FS_MAT,"#define TAUX 6.28318530718\n"); GX.prog("nrm",VS_VOLL,FS_NRM,`#define GR ${S}\n`);
   const f=gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER,f); gl.viewport(0,0,S,S); gl.disable(gl.DEPTH_TEST);
   let u=GX.nutze("mat");
   for(let i=0;i<14;i++){ gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,alb,0,i); gl.uniform1i(u.uL,i); GX.voll(); }
   /* Gras und Laub: gezeichnet, mit Durchsicht */
   gl.activeTexture(gl.TEXTURE0);
   for(const [i,fn,grund] of [[14,halmBild,[165,148,106]],[15,laubBild,[120,132,92]]]){
-    const c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d",{willReadFrequently:true}); fn(x,S);
+    const c=document.createElement("canvas"); c.width=c.height=S; const x=c.getContext("2d",{willReadFrequently:true}); x.scale(S/512,S/512); fn(x,512);
     const d=x.getImageData(0,0,S,S).data, o=new Uint8Array(S*S*4);
     for(let y=0;y<S;y++) for(let q=0;q<S;q++){ const a=((S-1-y)*S+q)*4,b=(y*S+q)*4,al=d[a+3]; for(let k=0;k<3;k++) o[b+k]=al>40?d[a+k]:grund[k]; o[b+3]=al; }
     gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
@@ -287,11 +294,17 @@ function halmBild(x,S){
     x.strokeStyle=`rgb(${172*k|0},${155*k|0},${110*k|0})`; x.lineWidth=rnd(4,8); x.lineCap="round";
     x.beginPath(); x.moveTo(a,S); x.quadraticCurveTo(lerp(a,t,.25),S-h*.6,t,S-h); x.stroke(); }
 }
+/* Vier Laubbilder in einem: unten links Strauch, die drei anderen lockere Blattbüschel für Baumkronen */
 function laubBild(x,S){
-  const zweig=(a,b,w,l,t)=>{ if(t>4||l<9) return; const c=a+Math.cos(w)*l,d=b-Math.sin(w)*l; x.strokeStyle="rgb(96,80,58)"; x.lineWidth=9-t*1.6; x.beginPath(); x.moveTo(a,b); x.lineTo(c,d); x.stroke();
-    for(let i=0;i<10+t*3;i++){ const q=rnd(1),k=rnd(.65,1.3),px=lerp(a,c,q)+rnd(-16,16),py=lerp(b,d,q)+rnd(-16,16); if(t>0){ x.fillStyle=`rgb(${118*k|0},${126*k|0},${92*k|0})`; x.beginPath(); x.ellipse(px,py,rnd(5,9),rnd(12,21),rnd(3),0,7); x.fill(); } }
-    for(let i=0;i<3;i++) zweig(c,d,w+rnd(-.75,.75),l*rnd(.62,.86),t+1); };
-  x.lineCap="round"; for(let i=0;i<6;i++) zweig(S/2+rnd(-20,20),S*.99,Math.PI*(.15+.7*i/5)+rnd(-.1,.1),S*.24,0);
+  const H=S/2; x.lineCap="round";
+  const blatt=(px,py,w,l,k,g)=>{ x.save(); x.translate(px,py); x.rotate(w); x.fillStyle=`rgb(${g[0]*k|0},${g[1]*k|0},${g[2]*k|0})`; x.beginPath(); x.moveTo(0,-l); x.quadraticCurveTo(l*.46,-l*.1,0,l); x.quadraticCurveTo(-l*.46,-l*.1,0,-l); x.fill(); x.strokeStyle=`rgba(255,255,225,.13)`; x.lineWidth=.6; x.beginPath(); x.moveTo(0,-l*.8); x.lineTo(0,l); x.stroke(); x.restore(); };
+  const feld=(X,Y,fn)=>{ x.save(); x.beginPath(); x.rect(X+3,Y+3,H-6,H-6); x.clip(); x.translate(X,Y); fn(); x.restore(); };
+  feld(0,H,()=>{ /* Salbeistrauch: viele Ruten von unten, Blätter dem Trieb entlang */
+    for(let i=0;i<34;i++){ const w=(i/33-.5)*2.5+rnd(-.12,.12),l=H*(.74+rnd(.2))*(1-.16*Math.abs(w)); let px=H/2+w*9,py=H-2; const n=15; x.strokeStyle=`rgb(${rnd(86,112)|0},${rnd(72,88)|0},56)`;
+      for(let j=0;j<n;j++){ const q=j/n,a=w*(.62+.5*q),nx=px+Math.sin(a)*l/n,ny=py-Math.cos(a)*l/n; x.lineWidth=2.6*(1-q)+.5; x.beginPath(); x.moveTo(px,py); x.lineTo(nx,ny); x.stroke(); px=nx; py=ny; if(j>3) for(const s of [-1,1]) if(rnd()<.8) blatt(px+s*3,py,a+s*rnd(.5,1.1),rnd(5,8.5),(.62+.5*q)*rnd(.85,1.15),[134,143,112]); } } });
+  for(const [X,Y] of [[H,H],[0,0],[H,0]]) feld(X,Y,()=>{ /* Büschel: Zweige aus der Mitte, nach aussen lockerer */
+    for(let i=0;i<13;i++){ const w=i/13*TAU+rnd(-.2,.2),l=H*rnd(.3,.45); const n=11; let px=H/2+rnd(-14,14),py=H/2+rnd(-14,14),a=w; for(let j=0;j<n;j++){ const q=j/n; a+=rnd(-.16,.16); const nx=px+Math.sin(a)*l/n,ny=py-Math.cos(a)*l/n; x.strokeStyle="rgb(92,76,56)"; x.lineWidth=2.4*(1-q)+.5; x.beginPath(); x.moveTo(px,py); x.lineTo(nx,ny); x.stroke(); px=nx; py=ny;
+        for(let k=0;k<4;k++) blatt(px+rnd(-9,9),py+rnd(-9,9),a+rnd(-1.4,1.4),rnd(5.5,9.5),(.55+.55*q)*rnd(.8,1.2),[122,134,86]); } } });
 }
 
 /* ---------- Statische Geometrie ---------- */
@@ -319,15 +332,17 @@ in vec2 vT; in vec4 vM; uniform sampler2DArray uAlb;
 void main(){ int l=int(vM.x+.5); if(l==14||l==15){ if(texture(uAlb,vec3(vT,float(l))).a<.45) discard; } }`;
 const FS_STAT = GL_FRAME+GL_LICHT+`
 in vec3 vP; in vec3 vN; in vec2 vT; in vec4 vM; in vec4 vC; out vec4 o;
-uniform sampler2DArray uAlb; uniform sampler2DArray uNrm; uniform sampler2D uSign;
+uniform sampler2DArray uAlb; uniform sampler2DArray uNrm; uniform sampler2D uSign; uniform float uKante;
 void main(){
   int l=int(vM.x+.5); float fl=float(min(l,15));
   vec4 a=texture(uAlb,vec3(vT,fl)), nm=texture(uNrm,vec3(vT,fl)); vec4 si=texture(uSign,vT);
   float gross=texture(uAlb,vec3(vP.xz*.021+vP.y*.037,0.)).a;
   vec3 dx=dFdx(vP),dy=dFdy(vP); vec2 tx=dFdx(vT),ty=dFdy(vT);
-  vec3 N=normalize(vN); if(!gl_FrontFacing&&(l==14||l==15)) N=-N;
+  vec3 N=normalize(vN); float deck=1.;
   vec3 Vd=normalize(uCam.xyz-vP);
-  if((l==14||l==15)&&a.a<.42) discard;
+  if(l==14||l==15){ /* Blätter bleiben auch in der Ferne dicht, Ränder werden mit Kantenglättung weich */
+    vec2 g=vec2(textureSize(uAlb,0).xy); float lod=max(0.,.5*log2(max(dot(tx*g,tx*g),dot(ty*g,ty*g)))-1.); float k=a.a*(1.+lod*.3); float w=max(fwidth(k),.02);
+    deck=clamp((k-.42)/w+.5,0.,1.); if(uKante>.5?deck<.06:deck<.5) discard; }
   if(l==16){ /* Fensterglas: innen Vorhang, aussen Spiegelung */
     vec2 q=fract(vT); float vor=smoothstep(.36,.3,min(q.x,1.-q.x)+.05*sin(q.y*9.+floor(vT.x)*3.)*(1.-q.y)); vor=max(vor,smoothstep(.86,.9,q.y));
     vec3 st=vec3(.62,.55,.43)*(.75+.25*sin(q.x*70.)); vec3 inn=mix(vec3(.022,.018,.015),st*.16,vor);
@@ -348,10 +363,11 @@ void main(){
   if(l==11){ float b=vP.y*.16+gross*2.2; float s=sin(b*3.1)+.6*sin(b*7.7+1.); alb*=mix(vec3(1.08,.93,.84),vec3(.86,.74,.68),smoothstep(-.5,.7,s)); }
   /* Strassenstaub an den Wänden */
   if(vM.w>.5&&l<14){ float st=(1.-smoothstep(.1,1.7,vP.y+(gross-.5)*1.6))*.5+max(N.y,0.)*.16; alb=mix(alb,vec3(.40,.25,.135),clamp(st,0.,.6)); }
+  if(l==14) alb*=vec3(.47,.43,.36)*(.6+.55*vC.a); if(l==15) alb=mix(vec3(dot(alb,vec3(.3,.6,.1))),alb,.8)*vec3(.74,.66,.62);
   vec3 c=beleuchte(alb,N,vP,clamp(ro+vM.z-.5,.12,1.),ao,l==12||l==5?.35:.035,l==14||l==15?.4:0.);
-  if(l==14||l==15) c+=alb*uSunC.rgb*pow(max(dot(-Vd,uSun.xyz),0.),3.)*.12*schatten(vP,N);
+  if(l==14||l==15) c+=alb*vec3(1.05,1.1,.6)*uSunC.rgb*(.05+pow(max(dot(-Vd,uSun.xyz),0.),3.)*.3)*schatten(vP,N);
   c+=alb*vM.y*6.;
-  o=vec4(dunst(c,vP),1.);
+  o=vec4(dunst(c,vP),uKante>.5?deck:1.);
 }`;
 
 /* Boden und Wasser */
@@ -373,7 +389,7 @@ void main(){
   S.rgb=mix(S.rgb,texture(uAlb,vec3(ur,9.)).rgb,.45); E.rgb=mix(E.rgb,texture(uAlb,vec3(ur,8.)).rgb,.45);
   float wE=clamp(m.r*1.6+(E.a-S.a)*.9+(g2-.5)*.5-.2,0.,1.), wG=clamp(m.g*1.5+(G.a-S.a)*1.1+(g1-.5)*1.6+(g2-.5)*.7-.35,0.,1.)*(1.-wE);
   float st=1.-N.y; float wF=smoothstep(.12,.32,st+(F.a-.5)*.15);
-  float w=1.-wE-wG; vec3 alb=S.rgb*w+E.rgb*wE*vec3(.92,.88,.84)+G.rgb*wG; alb=mix(alb,F.rgb,wF);
+  float w=1.-wE-wG; vec3 alb=S.rgb*w*vec3(.66,.63,.62)+E.rgb*wE*vec3(.92,.88,.84)+G.rgb*wG; alb=mix(alb,F.rgb,wF);
   vec4 n=texture(uNrm,vec3(u,9.))*w+texture(uNrm,vec3(u*1.02,8.))*wE+texture(uNrm,vec3(u,10.))*wG; n=mix(n,texture(uNrm,vec3(p/6.+vP.y*.13,11.)),wF);
   vec2 nx=n.xy*2.-1.;
   /* Karrenspuren auf den Strassen */
@@ -381,7 +397,7 @@ void main(){
   if(abs(p.y)<8.&&p.x>-90.&&p.x<98.){ float wz=p.y+.55*sin(p.x*.07)+.25*sin(p.x*.23)+(g2-.5)*.35; float rz=0.; for(int i=0;i<4;i++){ float q=float(i)*2.1-3.4+(i==2?.5:0.); rz+=smoothstep(.17,.05,abs(wz-q)); }
     float hf=smoothstep(.55,.72,texture(uAlb,vec3(p*.31,9.)).a)*smoothstep(5.,2.,abs(wz)); alb*=1.-.3*rz*(.45+g1)-.22*hf; nx.y+=rz*.5*(g2-.3); }
   N=normalize(N+vec3(nx.x,0.,nx.y)*.85); alb*=.72+.5*g1+.1*(g2-.5);
-  float nass=smoothstep(.1,-1.1,vP.y+.35); alb*=mix(1.,.5,nass);
+  float nass=smoothstep(.1,-1.1,vP.y+.35); alb*=mix(.84,.45,nass);
   vec3 c=beleuchte(alb,N,vP,mix(.95,.45,nass),n.b*m.a+(1.-inn),.03,0.); o=vec4(dunst(c,vP),1.);
 }`;
 
@@ -437,6 +453,26 @@ void main(){
   float l=dot(c,vec3(.3,.59,.11)); c=mix(vec3(l),c,1.02); c=mix(c,c*c*(3.-2.*c),.22); c*=mix(vec3(.97,.985,1.03),vec3(1.025,1.,.965),l);
   vec2 q=vUV-.5; c*=1.-dot(q,q)*.42; c=mix(c,uRot.rgb,uRot.a*smoothstep(.08,.5,dot(q,q)));
   c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5)-.5)/255.; o=vec4(c,1.);
+}`;
+
+/* Letzter Schritt in echter Bildschirmauflösung: glätten (nur ohne MSAA), kubisch vergrössern, nachschärfen */
+const FS_SCHARF = `
+in vec2 vUV; out vec4 o; uniform sampler2D uTex; uniform float uGlatt; uniform float uSch;
+vec3 T(vec2 u){ return texture(uTex,u).rgb; }
+float lu(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+void main(){
+  vec2 g=vec2(textureSize(uTex,0)),t=1./g; vec3 c;
+  vec3 n=T(vUV+vec2(0.,t.y)),s=T(vUV-vec2(0.,t.y)),e=T(vUV+vec2(t.x,0.)),w=T(vUV-vec2(t.x,0.)),m=T(vUV);
+  vec3 mn=min(m,min(min(n,s),min(e,w))),mx=max(m,max(max(n,s),max(e,w)));
+  if(uGlatt>.5){
+    float a=lu(T(vUV+vec2(-.5,-.5)*t)),b=lu(T(vUV+vec2(.5,-.5)*t)),d=lu(T(vUV+vec2(-.5,.5)*t)),f=lu(T(vUV+vec2(.5,.5)*t)),l=lu(m); float lo=min(l,min(min(a,b),min(d,f))),hi=max(l,max(max(a,b),max(d,f)));
+    c=m; if(hi-lo>max(.04,hi*.1)){ vec2 r=vec2(-((a+b)-(d+f)),(a+d)-(b+f)); float q=max((a+b+d+f)*.03,.0078); r=clamp(r/(min(abs(r.x),abs(r.y))+q),-6.,6.)*t;
+      vec3 A=.5*(T(vUV+r*(1./3.-.5))+T(vUV+r*(2./3.-.5))),B=A*.5+.25*(T(vUV-r*.5)+T(vUV+r*.5)); float z=lu(B); c=z<lo||z>hi?A:B; }
+  } else { /* Catmull-Rom, auf die Nachbarn begrenzt, damit keine hellen Säume entstehen */
+    vec2 p=vUV*g,k=floor(p-.5)+.5,f=p-k; vec2 w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w12=w1+w2,q=(k+w2/w12)*t,q0=(k-1.)*t,q3=(k+2.)*t;
+    vec4 z=vec4(T(vec2(q.x,q0.y)),1.)*w12.x*w0.y+vec4(T(vec2(q0.x,q.y)),1.)*w0.x*w12.y+vec4(T(q),1.)*w12.x*w12.y+vec4(T(vec2(q3.x,q.y)),1.)*w3.x*w12.y+vec4(T(vec2(q.x,q3.y)),1.)*w12.x*w3.y; c=clamp(z.rgb/z.a,mn,mx); }
+  vec3 k=sqrt(clamp(min(mn,1.-mx)/max(mx,vec3(.004)),0.,1.)); float v=-uSch*min(k.r,min(k.g,k.b)); c=(c+v*(n+s+e+w))/(1.+4.*v);
+  o=vec4(clamp(c,0.,1.),1.);
 }`;
 
 /* ---------- Baukasten für statische Netze ---------- */
