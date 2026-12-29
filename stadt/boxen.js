@@ -20,7 +20,7 @@ function ausweichen(){ if(P.aus||P.taumel>0) return; const x=(E.tasten.KeyA?1:0)
 function schlagTakt(dt){ if(P.puste===undefined) P.puste=100; P.re=P.re||nullRe(); feder(P.re,dt); P.boxT=Math.max(0,(P.boxT||0)-dt); P.taumel=Math.max(0,(P.taumel||0)-dt); P.pausT=Math.max(0,(P.pausT||0)-dt); if(!P.pausT) P.puste=Math.min(100,P.puste+dt*(P.deckt?11:20)); if(P.pruegel=S.fig.find(f=>f.gegner===P&&f.modus==="pruegel")) P.boxT=Math.max(P.boxT,.6);
   if(P.aus){ P.aus.t+=dt/.5; if(P.aus.t>=1) P.aus=null; }
   P.fern=P.pruegel&&Math.hypot(P.pruegel.p[0]-P.p[0],P.pruegel.p[2]-P.p[2])<3?P.pruegel:P.boxT>0?gegnerVor(1.7):null;
-  const s=P.schlag; if(s){ const a=s.t; s.t+=dt/s.T; if(a<s.qi&&s.t>=s.qi){ const b=P.fern||gegnerVor(s.d.w,1); if(b){ s.ziel=b; const d=Math.hypot(b.p[0]-P.p[0],b.p[2]-P.p[2]); if(d<s.d.w+.12) boxTreffer(b,P,s); } } if(P.naechst&&s.t>s.qi+.2){ const n=P.naechst; P.naechst=null; los1(...n); } else if(s.t>=1) P.schlag=null; } }
+  const s=P.schlag; if(s){ const a=s.t; s.t+=dt/s.T; if(a<s.qi&&s.t>=s.qi){ const b=P.fern||gegnerVor(s.d.w,1); if(b){ s.ziel=b; const d=Math.hypot(b.p[0]-P.p[0],b.p[2]-P.p[2]); if(d<s.d.w+.12) boxTreffer(b,P,s); } else losFaust(); } if(P.naechst&&s.t>s.qi+.2){ const n=P.naechst; P.naechst=null; los1(...n); } else if(s.t>=1) P.schlag=null; } }
 
 /* ---------- Treffer ---------- */
 const weichtAus=(z,s)=>{ const a=z.aus; if(!a||a.t<.12||a.t>.8) return false; return a.x?s.art!=="haken":s.art!=="auf"; };
