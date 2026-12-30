@@ -1,5 +1,5 @@
 DUSTY GULCH – DIE STADT
-Version 3.0 vom 30. Dezember 2026
+Version 3.1 vom 30. Dezember 2026
 
 STARTEN
 1. ZIP entpacken (alle Dateien im selben Ordner lassen).
@@ -25,18 +25,22 @@ M Karte (Klick = Ziel)    Alle weiteren Tasten stehen im Menü.
      Wildpferde zähmen, Stall, eigene Ranch mit Ertrag, sechs wiederholbare Arbeiten
      (Kopfgeld, Eilsendung, Vieh, Mais, Rennen, Kutsche), Bahnfahrt nach Red Rock,
      Tagebuch, Schatzkarten, 34 Zufallsereignisse je nach Ort, Zeit, Wetter und Ruf.
+3.1  Zweiter Ort Red Rock mit Läden und Bewohnern, erreichbar zu Pferd oder mit der Bahn,
+     Bahntunnel, Wasserfall am Silbersee mit Höhle dahinter, zwölf begehbare Wohnhäuser
+     mit beweglichen Türen (nachts abgeschlossen), Bewohner gehen wirklich heim,
+     Einrichtung wird nur in der Nähe gezeichnet.
 
 OFFENE PUNKTE
 - Bildrate auf echten Geräten ist nicht gemessen.
-- Es fehlen: Höhlen, Tunnel, Wasserfall, einzeln begehbare Wohnhäuser,
-  bewegliche Innentüren.
-- Red Rock ist ein Handelsort im Menü, keine begehbare Stadt.
+- Obergeschosse und einige Geschäfte (z. B. Hotel, Schule, Arzt) sind nicht begehbar.
+- Lange, zusammenhängende Geschichte und vertonte Gespräche fehlen.
 - Die ganze Welt wird beim Start geladen, es gibt kein Nachladen nach Gebiet.
 
 DATEIEN
 index.html Oberfläche | engine, bild Grafik | welt, norden Landschaft, Gebäude
 figuren, tiere, bewegung, boxen Figuren | wetter, ton Umgebung | leben, saloon Bewohner
 gesetz Sheriff, Daltons | handwerk Arbeit, Handel | ereignisse Zufallsereignisse
+felsen Höhle, Wasserfall, Tunnel | haeuser Wohnhäuser, Türen | redrock zweiter Ort, Bahnreise
 menue Einstellungen, Speichern | zuzweit Zweispieler | modelle-*, klang-* Daten
 werkzeug/ Hilfsprogramme, die die Daten-Dateien erzeugen (zum Spielen nicht nötig)
 

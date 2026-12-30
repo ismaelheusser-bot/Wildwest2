@@ -35,7 +35,7 @@ function schattenMatrix(mitte,r,s,tief){ const L=LICHT.richt,up=Math.abs(L[1])>.
 function zeichneSzene(vp,schatten,ebene){
   const gl=GX.gl,P=ebenen(vp),T=schatten?"T":""; let u=GX.nutze("stat"+T); gl.uniformMatrix4fv(u.uVP,false,vp); gl.uniformMatrix4fv(u.uMod,false,EINS); if(!schatten) gl.uniform1f(u.uKante,0);
   /* von vorn nach hinten: Verdecktes muss nicht berechnet werden */ if(!schatten&&SZ.auge){ const e=SZ.auge; for(const n of SZ.stat) n.weit=n.fern?1e9:Math.max(n.mn[0]-e[0],0,e[0]-n.mx[0])+Math.max(n.mn[2]-e[2],0,e[2]-n.mx[2]); SZ.stat.sort((a,b)=>a.weit-b.weit); }
-  for(const n of SZ.stat){ if(!sicht(P,n.mn,n.mx)||(schatten&&n.fern)) continue; gl.bindVertexArray(n.vao); gl.drawElements(gl.TRIANGLES,n.anz,gl.UNSIGNED_INT,0); }
+  for(const n of SZ.stat){ if(n.nahNur&&n.weit>n.nahNur||n.fernAb&&!(n.weit>n.fernAb)) continue; if(!sicht(P,n.mn,n.mx)||(schatten&&n.fern)) continue; gl.bindVertexArray(n.vao); gl.drawElements(gl.TRIANGLES,n.anz,gl.UNSIGNED_INT,0); }
   for(const d of SZ.dyn){ if(d.aus) continue; gl.uniformMatrix4fv(u.uMod,false,d.m); gl.bindVertexArray(d.n.vao); gl.drawElements(gl.TRIANGLES,d.n.anz,gl.UNSIGNED_INT,0); }
   u=GX.nutze("inst"+T); gl.uniformMatrix4fv(u.uVP,false,vp); const kante=!schatten&&!!GX.z.ms; if(!schatten) gl.uniform1f(u.uKante,kante?1:0); if(kante) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   for(const n of SZ.inst){ const zahl=schatten?(ebene||SZ.drin?0:n.nah||0):n.zahl; if(!zahl||(schatten&&n.klein)||(SZ.drin&&n.klein)) continue; gl.bindVertexArray(n.netz.vao); gl.drawElementsInstanced(gl.TRIANGLES,n.netz.anz,gl.UNSIGNED_INT,0,zahl); }
@@ -62,7 +62,7 @@ function zeichne(cam,t){ /* cam: {pos,blick,fov} */
   let u; if(SZ.boden){ u=GX.nutze("boden"); gl.uniformMatrix4fv(u.uVP,false,vp); gl.uniform1f(u.uWelt,SZ.welt); gl.uniform1f(u.uWasser,0); gl.bindVertexArray(SZ.boden.vao); const Q=ebenen(vp); for(const k of SZ.boden.kacheln) if(sicht(Q,k.mn,k.mx)) gl.drawElements(gl.TRIANGLES,k.anz,gl.UNSIGNED_INT,k.ab); gl.drawElements(gl.TRIANGLES,SZ.boden.anz-SZ.boden.rest,gl.UNSIGNED_INT,SZ.boden.rest*4); }
   gl.depthMask(false); u=GX.nutze("himmel"); gl.uniformMatrix4fv(u.uInv,false,M4.inv(vp)); GX.voll();
   gl.enable(gl.BLEND);
-  if(SZ.wasser){ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); u=GX.nutze("boden"); gl.uniform1f(u.uWasser,1); gl.bindVertexArray(SZ.wasser.vao); gl.drawElements(gl.TRIANGLES,SZ.wasser.anz,gl.UNSIGNED_INT,0); }
+  if(SZ.wasser){ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); u=GX.nutze("boden"); gl.uniform1f(u.uWasser,1); gl.bindVertexArray(SZ.wasser.vao); gl.drawElements(gl.TRIANGLES,SZ.wasser.anz,gl.UNSIGNED_INT,0); fallZeichnen(vp); }
   const n=Math.min(SZ.teil.length,600); if(n){ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); const D=SZ.pd; SZ.teil.slice(0,n).forEach((p,i)=>{ D.set([p.p[0],p.p[1],p.p[2],p.g,p.c[0],p.c[1],p.c[2],p.a],i*8); }); gl.bindBuffer(gl.ARRAY_BUFFER,SZ.pb); gl.bufferSubData(gl.ARRAY_BUFFER,0,D.subarray(0,n*8));
     u=GX.nutze("teil"); gl.uniformMatrix4fv(u.uVP,false,vp); gl.uniform3f(u.uRe,view[0],view[4],view[8]); gl.uniform3f(u.uOb,view[1],view[5],view[9]); gl.bindVertexArray(SZ.pv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n); }
   regenZeichnen(vp,view);
