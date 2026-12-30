@@ -31,7 +31,7 @@ function boxTreffer(z,von,s){ const vp=von.p,zp=z.p,dx=zp[0]-vp[0],dz=zp[2]-vp[2
   if(z.duell||weichtAus(z,s)) return; z.re=z.re||nullRe();
   if(z.deckT>0&&!z.schlag){ TON.block(st,ort); z.re.vk+=1.4*st; z.sv2=[ux*.8*st,uz*.8*st]; z.faust=(z.faust===undefined?z.faustMax||90:z.faust)-n*.12; return; }
   TON.hieb(st,ort); if(st>.8&&von===P){ S.halt=.045; S.shake=.35; } ruck(z,s,st*1.1); z.sv2=[ux*1.5*st,uz*1.5*st]; z.faust=(z.faust===undefined?z.faustMax||90:z.faust)-n;
-  if(von===P&&z.rolle&&z.rolle!=="bruno"&&z.rolle!=="karten"){ if(z.rolle==="sheriff"){ S.kopfgeld+=10; anzeige(); meldung("Den Sheriff schlagen? Kopfgeld: "+geld(S.kopfgeld),1); } blase(z,"He! Bist du verrückt?"); z.duckT=3; z.faust=90; return; }
+  if(von===P&&z.rolle&&z.rolle!=="bruno"&&z.rolle!=="karten"&&!(z.rolle==="waerter"&&G.haft&&G.haft.st==="offen")){ if(z.rolle==="sheriff"){ verbrechen(10,"Den Sheriff schlagen?",true); } blase(z,"He! Bist du verrückt?"); z.duckT=3; z.faust=90; return; }
   if(z.feind){ if(z.faust<=0) verletze(z,999,von===P); return; }
   const max=z.faustMax||90; if(z.faust<=0||(z.faust<max*.22&&s.art!=="gerade"&&Math.random()<.45)){ ko(z,von,s); return; }
   if(s.art!=="gerade"&&Math.random()<.3||z.faust<max*.3&&Math.random()<.35){ z.taumel=rnd(.6,1.1); z.schlag=null; z.folge=null; z.deckT=0; }

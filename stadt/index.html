@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Dusty Gulch – Die Stadt</title>
-<meta name="claude:search" content="Ein 3D-Wildwest-Spiel im Browser mit offener Welt. Man läuft und reitet frei durch die Westernstadt Dusty Gulch, betritt Bank, Sheriffbüro, Laden und Kirche, prügelt sich im belebten Saloon mit Tanz und Kartenspiel und erledigt sechs Aufträge samt Duell. Zu zweit auf zwei Geräten: Boxkampf im Ring, Revolverduell und Wettreiten. Warmes Abendlicht, Tafelberge, Tag und Nacht.">
+<meta name="claude:search" content="Ein 3D-Wildwest-Spiel im Browser mit offener Welt. Man läuft und reitet frei durch die Westernstadt Dusty Gulch, betritt Bank, Sheriffbüro, Oper und Gefängnis, prügelt sich im belebten Saloon und erledigt zehn Aufträge. Mit den Dalton-Brüdern gelingen Ausbruch, Zugüberfall und Bankraub. Wer gesucht wird, flieht vor berittenen Hilfssheriffs oder landet in der Zelle. Dynamit, Postkutschen, Überfälle. Zu zweit auf zwei Geräten: Boxkampf im Ring, Revolverduell und Wettreiten. Warmes Abendlicht, Tafelberge, Tag und Nacht.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1a100a">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Dusty Gulch"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -34,7 +34,7 @@ a.gross{display:block;text-align:center;text-decoration:none}
 #auftrag b{display:block;font-size:18px;color:#ffe3a0}#auftrag span{font-size:15px;color:#fdf1d6}
 #rechts{right:max(16px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));text-align:right;text-shadow:0 1px 3px #000}
 #mini{display:block;width:132px;height:132px;border-radius:50%;box-shadow:0 0 0 3px #2a1a0e,0 0 0 5px #b98a4a,0 6px 18px rgba(0,0,0,.5);pointer-events:auto;cursor:pointer;margin-left:auto}
-#uhr{margin-top:10px;font-weight:700}#kopfgeld{color:#ff8b6b;font-weight:800}
+#uhr{margin-top:10px;font-weight:700}#kopfgeld{color:#ff8b6b;font-weight:800}#dynz{font-size:14px;opacity:.9}#sterne{display:flex;gap:3px;justify-content:flex-end;margin-top:4px}#sterne:empty{display:none}#sterne i{width:21px;height:21px;background:rgba(20,12,6,.55);clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,80% 92%,50% 71%,20% 92%,31% 57%,2% 35%,38% 35%)}#sterne .halb{background:#cdb98e}#sterne .voll{background:#ffc23d;animation:stern 1s steps(2,jump-none) infinite}@keyframes stern{to{background:#ff6a3d}}@media(prefers-reduced-motion:reduce){#sterne .voll{animation:none}}
 #stand{left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));text-shadow:0 1px 3px #000}
 #stand .balken{width:190px;height:9px;background:rgba(20,10,5,.6);margin-bottom:7px;box-shadow:0 0 0 1px rgba(20,10,5,.7)}#leben{height:100%;width:100%;background:#e9dcc0;transition:width .25s}
 .puste{height:5px!important;transition:opacity .3s;opacity:0}#puste{height:100%;width:100%;background:#7fb3c8}#gegner{left:50%;top:max(66px,calc(env(safe-area-inset-top) + 60px));transform:translateX(-50%);text-align:center;font-weight:700;opacity:0;transition:opacity .3s;text-shadow:0 1px 3px #000}#gegner.an{opacity:1}#gegner .balken{width:min(280px,46vw);height:9px;margin-top:5px;background:rgba(20,10,5,.6)}#gegner i{display:block;height:100%;width:100%;background:#c9482c;transition:width .2s}
@@ -67,7 +67,7 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
 #b_feuer{right:var(--r);bottom:calc(var(--b) + 66px);width:82px;height:82px;background:rgba(150,42,22,.72)!important}#b_ziel{right:calc(var(--r) + 92px);bottom:calc(var(--b) + 40px);width:62px;height:62px}#b_ziel.ein{background:rgba(226,165,46,.8);color:#22150c}
 #akt{right:calc(var(--r) + 76px);bottom:calc(var(--b) + 112px);width:66px;height:66px;line-height:1.1;padding:2px;overflow:hidden;font-size:13px!important}#akt.hell{background:rgba(226,165,46,.86);color:#22150c}
 #b_spr{right:var(--r);bottom:var(--b);width:58px;height:58px}#b_lad{right:var(--r);bottom:calc(var(--b) + 158px);width:54px;height:54px}#b_pf{right:calc(var(--r) + 164px);bottom:var(--b);width:54px;height:54px}#b_zur{right:calc(var(--r) + 64px);bottom:calc(var(--b) + 186px);width:54px;height:54px}
-#b_zieh{right:calc(var(--r) + 156px);bottom:calc(var(--b) + 78px);width:58px;height:58px}
+#b_dyn{right:calc(var(--r) + 145px);bottom:calc(var(--b) + 141px);width:54px;height:54px;font-size:12px!important}#b_dyn[hidden]{display:none}#b_zieh{right:calc(var(--r) + 156px);bottom:calc(var(--b) + 78px);width:58px;height:58px}
 #stick.an{display:block}#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(36,20,10,.35);box-shadow:inset 0 0 0 2px rgba(255,232,188,.4);pointer-events:none}#stick.renn{box-shadow:inset 0 0 0 4px var(--gold)}#knopf{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,232,188,.65)}
 .handy #hinweis{display:none}.handy #stand{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 104px)}.handy #stand .balken{width:130px}.handy #mini{width:104px;height:104px}.handy.redet #tasten{display:none}.handy #auftrag{max-width:min(320px,38vw)}.handy #auftrag b{font-size:15px}.handy #auftrag span{font-size:13px;line-height:1.3;display:block}.handy .pc{display:none}body:not(.handy) .hd{display:none}
 @media(max-height:480px){.handy #stand{top:calc(max(10px,env(safe-area-inset-top)) + 84px)}#titel h1{font-size:52px}#dtext{font-size:16px;margin-bottom:8px}#dialog{padding:10px 16px;bottom:8px}#dwahl{flex-flow:row wrap}}
@@ -78,14 +78,14 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
 <canvas id="welt" tabindex="-1" aria-label="3D-Ansicht der Westernstadt"></canvas>
 <div id="hud">
   <div id="auftrag"></div>
-  <div id="rechts"><canvas id="mini" width="264" height="264" aria-label="Karte öffnen"></canvas><div id="uhr"></div><div id="kopfgeld"></div></div>
+  <div id="rechts"><canvas id="mini" width="264" height="264" aria-label="Karte öffnen"></canvas><div id="uhr"></div><div id="sterne"></div><div id="kopfgeld"></div><div id="dynz"></div></div>
   <div id="stand"><div class="balken"><div id="leben"></div></div><div class="balken puste"><div id="puste"></div></div><span id="geld"></span><span id="mun"></span></div>
   <div id="gegner"><span></span><div class="balken"><i></i></div></div><div id="kreuz"></div><div id="treff"></div><div id="hinweis"></div><div id="marke"><i></i><span></span></div>
   <div id="mitspieler"></div><div id="meldung" role="status"></div><div id="banner"></div><div id="duell"></div>
 </div>
 <div id="zurufe" aria-hidden="true"></div>
 <div id="stick"><div id="knopf"></div></div>
-<div id="tasten"><button id="b_feuer">Schlag</button><button id="b_ziel">Deckung</button><button id="b_zieh">Ziehen</button><button id="akt">Aktion</button><button id="b_spr">Sprung</button><button id="b_lad">Laden</button><button id="b_pf">Pfiff</button><button id="b_zur" hidden>Waffe</button></div>
+<div id="tasten"><button id="b_feuer">Schlag</button><button id="b_ziel">Deckung</button><button id="b_zieh">Ziehen</button><button id="akt">Aktion</button><button id="b_spr">Sprung</button><button id="b_lad">Laden</button><button id="b_pf">Pfiff</button><button id="b_zur" hidden>Waffe</button><button id="b_dyn" hidden>Dynamit</button></div>
 <button id="b_menu" aria-label="Menü">Menü</button>
 <div id="dialog"><div id="dname"></div><div id="dtext"></div><div id="dwahl"></div></div>
 <div id="karte" class="lage"><canvas id="kbild"></canvas></div>
@@ -94,13 +94,13 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
   <p id="diag"></p>
   <button class="gross" id="p_weiter">Weiterreiten</button>
   <button class="gross zwei" id="p_zwei" hidden>Zu zweit spielen</button><button class="gross zwei" id="p_musik"></button><button class="gross zwei" id="p_ton"></button><button class="gross zwei" id="p_fein"></button><button class="gross zwei" id="p_voll" hidden></button><button class="gross zwei" id="p_gut"></button><a class="gross zwei" id="p_arcade" href="../index.html" hidden>Zur Arcade</a>
-  <dl class="pc"><dt>W A S D</dt><dd>laufen und reiten</dd><dt>Maus</dt><dd>umsehen</dd><dt>Umschalt</dt><dd>rennen, galoppieren</dd><dt>E</dt><dd>reden, auf- und absteigen</dd><dt>H</dt><dd>nach dem Pferd pfeifen</dd><dt>X</dt><dd>Waffe ziehen oder wegstecken</dd><dt>O / P</dt><dd>linke und rechte Faust: Jab und Gerade</dd><dt>+ A oder D</dt><dd>Haken</dd><dt>+ S</dt><dd>Aufwärtshaken</dd><dt>Leertaste</dt><dd>springen, auch mit dem Pferd; im Kampf ausweichen (mit A oder D zur Seite)</dd><dt>Linksklick</dt><dd>mit Waffe schiessen, sonst schlagen</dd><dt>Rechtsklick</dt><dd>Deckung, mit Waffe zielen</dd><dt>R / Q</dt><dd>nachladen, Waffe wechseln</dd><dt>M</dt><dd>Karte</dd></dl>
-  <dl class="hd"><dt>Links</dt><dd>Finger ziehen zum Laufen, weit nach oben zum Rennen</dd><dt>Rechts</dt><dd>Finger ziehen zum Umsehen</dd><dt>Aktion</dt><dd>reden, auf- und absteigen</dd><dt>Ziehen</dt><dd>Waffe in die Hand nehmen, sonst kämpfst du mit den Fäusten</dd><dt>Pfiff</dt><dd>ruft dein Pferd</dd><dt>Sprung</dt><dd>springen, auch mit dem Pferd über Hindernisse</dd><dt>Karte</dt><dd>oben rechts antippen</dd></dl>
+  <dl class="pc"><dt>W A S D</dt><dd>laufen und reiten</dd><dt>Maus</dt><dd>umsehen</dd><dt>Umschalt</dt><dd>rennen, galoppieren</dd><dt>E</dt><dd>reden, auf- und absteigen</dd><dt>H</dt><dd>nach dem Pferd pfeifen</dd><dt>X</dt><dd>Waffe ziehen oder wegstecken</dd><dt>O / P</dt><dd>linke und rechte Faust: Jab und Gerade</dd><dt>+ A oder D</dt><dd>Haken</dd><dt>+ S</dt><dd>Aufwärtshaken</dd><dt>Leertaste</dt><dd>springen, auch mit dem Pferd; im Kampf ausweichen (mit A oder D zur Seite)</dd><dt>Linksklick</dt><dd>mit Waffe schiessen, sonst schlagen</dd><dt>Rechtsklick</dt><dd>Deckung, mit Waffe zielen</dd><dt>R / Q</dt><dd>nachladen, Waffe wechseln</dd><dt>G</dt><dd>Dynamit werfen</dd><dt>Zielen</dt><dd>auf Leute zielen und warten: Überfall</dd><dt>M</dt><dd>Karte</dd></dl>
+  <dl class="hd"><dt>Links</dt><dd>Finger ziehen zum Laufen, weit nach oben zum Rennen</dd><dt>Rechts</dt><dd>Finger ziehen zum Umsehen</dd><dt>Aktion</dt><dd>reden, auf- und absteigen</dd><dt>Ziehen</dt><dd>Waffe in die Hand nehmen, sonst kämpfst du mit den Fäusten</dd><dt>Pfiff</dt><dd>ruft dein Pferd</dd><dt>Sprung</dt><dd>springen, auch mit dem Pferd über Hindernisse</dd><dt>Dynamit</dt><dd>werfen, sobald du welches hast</dd><dt>Zielen</dt><dd>auf Leute zielen und warten: Überfall</dd><dt>Karte</dt><dd>oben rechts antippen</dd></dl>
 </div></div>
 <div id="ende"><span>Du wurdest erwischt</span></div><div id="blende"><span></span></div>
 <div id="titel">
   <h1>Dusty Gulch</h1>
-  <p>Eine offene Westernstadt. Geh, wohin du willst: in den Saloon, zum Sheriff, über die Brücke zur Ranch oder hinaus in die Wüste.</p>
+  <p>Eine offene Westernstadt. Geh, wohin du willst: in den Saloon, in die Oper, zu den Dalton-Brüdern im Gefängnis oder hinaus in die Wüste. Wer das Gesetz bricht, wird gejagt.</p>
   <p id="t_karte" hidden>Der Browser nutzt deine Grafikkarte gerade nicht. Schalte in den Browser-Einstellungen unter «System» die Hardwarebeschleunigung ein und starte ihn neu, dann läuft das Spiel flüssig und scharf.</p>
   <div id="lade"><span id="ltext">Wird geladen …</span><i><span id="lbalk"></span></i></div>
   <div id="knoepfe"><button class="gross" id="t_weiter" hidden>Weiterspielen</button><button class="gross" id="t_neu">Neu beginnen</button><button class="gross zwei" id="t_zwei" hidden>Zu zweit spielen</button><button class="gross zwei" id="t_inst" hidden>Installieren</button></div>
@@ -120,7 +120,7 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
   }
 }
 </script>
-<script src="engine.js"></script><script src="figuren.js"></script><script src="bild.js"></script><script src="welt.js"></script><script src="ton.js"></script><script src="boxen.js"></script><script src="saloon.js"></script><script src="dynamik.js"></script><script src="zuzweit.js"></script><script src="spiel.js"></script>
+<script src="engine.js"></script><script src="figuren.js"></script><script src="bild.js"></script><script src="welt.js"></script><script src="norden.js"></script><script src="ton.js"></script><script src="boxen.js"></script><script src="saloon.js"></script><script src="dynamik.js"></script><script src="zuzweit.js"></script><script src="spiel.js"></script><script src="gesetz.js"></script>
 <script src="klang-geraeusche.js" defer></script><script src="klang-musik.js" defer></script>
 </body>
 </html>

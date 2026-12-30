@@ -9,7 +9,7 @@ function umwerfen(f,ux,uz,v,pferd){
   f.flug={v:[ux*v,pferd?1.7+v*.16:1.25,uz*v],s:vonHinten?1:-1,frei:1,pf:pferd,ko:pferd?rnd(3.6,5.2):rnd(1.5,2.4),txt:waehleZ(pferd?AUA:AUARENN)}; if(!pferd&&!MODELLE[f.typ].f&&!f.rolle&&!f.feind&&Math.random()<.22) f.wut=1; }
 function umrennen(dt){ if(P.tot||S.titel||S.duell) return; const h=P.reitet,v=h?h.v:P.tempo; if(v<(h?3:4.2)||P.box>.5&&!h) return;
   const w=h?h.yaw:Math.atan2(P.v[0],P.v[1]),s=Math.sin(w),c=Math.cos(w),luft=h&&h.luft&&h.y-hoehe(h.p[0],h.p[2])>1.1;
-  for(const f of S.fig){ if(f.tot||f.weg||f.flug||f.ko>0||f.lieg>.3||f.held||f.duell||f.redet||SITZ.has(f.art)&&f.fest||luft) continue; const dx=f.p[0]-P.p[0],dz=f.p[2]-P.p[2]; if(dx*dx+dz*dz>9||Math.abs(f.y-(h?h.y:P.y))>1.2) continue;
+  for(const f of S.fig){ if(f.tot||f.weg||f.flug||f.ko>0||f.lieg>.3||f.held||f.duell||f.ross||f.kutsche||f.aufZug||f.freund||f.modus==="skript"||f.redet||SITZ.has(f.art)&&f.fest||luft) continue; const dx=f.p[0]-P.p[0],dz=f.p[2]-P.p[2]; if(dx*dx+dz*dz>9||Math.abs(f.y-(h?h.y:P.y))>1.2) continue;
     const lang=dx*s+dz*c,quer=dx*c-dz*s; if(h?lang<-.5||lang>1.55||Math.abs(quer)>.68:lang<-.1||Math.hypot(dx,dz)>.74) continue;
     if(f.fremd){ if(S.zeit-(f.umT||-9)>1.5){ f.umT=S.zeit; ZZ.stoss(s,c,v,!!h); } continue; }
     const q=h?clamp(quer*1.6,-.8,.8):quer*.5,ux=s+c*q,uz=c-s*q,l=Math.hypot(ux,uz); umwerfen(f,ux/l,uz/l,h?clamp(v*.72,2.4,7.5):2.5,!!h); const ort=[f.p[0],f.y+1,f.p[2]]; TON.hieb(h?1.1:.6,ort);
