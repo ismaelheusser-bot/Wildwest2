@@ -284,7 +284,7 @@ function posiereMensch(out,z){
     if(art==="reit"){ v=.62; o=.12; e=.95; ein=.45; } if(si){ v=.45; o=.22; e=.95; ein=.35; }
     if(tz){ v=.3+Math.sin(tk*2+s)*.2; o=.62; e=.75; ein=.5; } if(art==="karten"){ v=.62; e=1.2; ein=.32; o=.2; if(k==="R"){ const m=Math.pow(Math.max(0,Math.sin(t*.9)),8); v+=.35*m; e-=.55*m; } } if(art==="klavier"){ v=.6; e=.98+Math.sin(t*9.9+s*1.6)*.08; ein=Math.sin(t*1.3+s)*.28; o=.12; }
     if(art==="trink"&&k==="R"){ const m=smooth(.55,.85,Math.sin(t*.6)); v=lerp(.55,1.0,m); e=lerp(1.0,1.95,m); ein=lerp(.3,.62,m); } if(z.prost&&k==="R"){ v=2.15; e=.4; ein=.1; o=.15; } if(z.tablett&&k==="L"){ v=.55; o=.42; e=1.95; ein=-.15; }
-    if(art==="rede"){ const m=Math.sin(t*2.1+s)*.5+.5; if(k==="R"||m>.55){ v=.3+.25*m; e=1.1+.35*Math.sin(t*3.1+s*2); o=.2; ein=.1; } }
+    if(art==="angel"){ v=k==="R"?.6:.72; e=k==="R"?1.0:.8; ein=.22; o=.08; } if(art==="rede"){ const m=Math.sin(t*2.1+s)*.5+.5; if(k==="R"||m>.55){ v=.3+.25*m; e=1.1+.35*Math.sin(t*3.1+s*2); o=.2; ein=.1; } }
     if(art==="lehn"){ v=.25; o=.22; e=1.75; ein=1.1; } if(art==="arbeit"){ const m=Math.sin(t*4.2); if(k==="R"){ v=1.5+m*.9; e=.7-m*.4; o=.15; } else { v=.7; e=.8; } } if(art==="putz"){ v=.55; e=1.25; ein=.3+Math.sin(t*4+(k==="R"?0:1.5))*.2; o=.12; }
     if(swi){ const q=t*(g>.2?3.4:1.8)+(k==="L"?0:Math.PI); v=1.9+Math.sin(q)*1.05; o=.25+.2*Math.cos(q); e=.5-.35*Math.sin(q); ein=.1; }
     if(art==="hoch"){ v=2.7; o=.35; e=.35; ein=0; } if(art==="duck"){ v=2.0; e=2.0; o=.4; ein=.5; }
