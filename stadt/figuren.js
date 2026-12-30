@@ -311,9 +311,10 @@ void main(){ mat4 k=uK[int(aB.x)]*aW.x+uK[int(aB.y)]*aW.y+uK[int(aB.z)]*aW.z+uK[
     vec2 z=ax*u+vec2(-ax.y,ax.x)*v,m=ax*nu+vec2(-ax.y,ax.x)*nv; q=vec3(sd*(z.x+0.51988),z.y+1.00899,q.z); n=vec3(m.x*sd,m.y,n.z); }
   vec4 p=uMod*(k*vec4(q,1.)); vP=p.xyz; vN=mat3(uMod)*(mat3(k)*n); vR=aP; vRN=aN; vMf=aM.x; gl_Position=uVP*p; }`;
 const FS_FIG=GL_FRAME+GL_LICHT+`
-in vec3 vP; in vec3 vN; in vec3 vR; in vec3 vRN; in float vMf; out vec4 o; uniform vec3 uPal[24]; uniform vec4 uArt; /* Innenraum, Stoppeln, Muster, Alter */ uniform sampler2DArray uAlb; uniform sampler2DArray uNrm;
+in vec3 vP; in vec3 vN; in vec3 vR; in vec3 vRN; in float vMf; out vec4 o; uniform vec3 uPal[24]; uniform vec4 uArt; uniform float uEgo; /* Innenraum, Stoppeln, Muster, Alter */ uniform sampler2DArray uAlb; uniform sampler2DArray uNrm;
 float ns(vec3 p,float s){ return mix(texture(uAlb,vec3(p.xy*s,0.)).a,texture(uAlb,vec3(p.zy*s+.3,0.)).a,smoothstep(.3,.7,abs(vRN.x))); }
 void main(){
+  if(uEgo>.5&&vR.y>1.44) discard; /* eigener Kopf in der Ego-Sicht */
   int vM=int(vMf+.5); vec3 N=normalize(vN); vec3 r=vR; float a=abs(r.x); vec3 c=uPal[vM]; c*=c; c=mix(vec3(dot(c,vec3(.35,.5,.15))),c,vM==0?.92:.74)*(vM==0?.86:.84); float ro=.85,sp=.035,wr=.12,ao=1.; vec3 q=abs(vRN); vec2 uv=q.x>q.z&&q.x>q.y?r.zy:(q.y>q.z?r.xz:r.xy); float g=ns(r,1.3),f=ns(r,5.);
   if(vM==0){ ro=.52; wr=.32; sp=.04; c*=.9+.25*(f-.5)+.2*(g-.5);
     if(r.y>1.5){ float m=length(vec2(r.x*.95,(r.y-1.624)*2.35))/.0235; float lip=(1.-smoothstep(.75,1.1,m))*step(.07,r.z); c=mix(c,c*vec3(.86,.5,.46),lip*(uArt.w<0.?.95:.55)); if(uArt.w<0.) c=mix(c,c*vec3(1.05,.62,.6),lip*.5);
@@ -346,7 +347,8 @@ void main(){
   }
   if(vM>0&&vM<13&&vM!=7&&vM!=6) ao*=mix(1.,.72,smoothstep(.75,.2,r.y)*step(r.y,.75)*.6);
   if(vM<13){ ao*=mix(.68,1.,smoothstep(.0,.13,abs(a-.16)+step(1.42,r.y)+step(r.y,.95))); }
-  c*=vec3(1.); vec3 l=beleuchte(c,N,vP,ro,ao*mix(1.,.42,uArt.x),sp,wr);
+  { float nw=uArt.x>.5?0.:naesse(vP,vec3(0.,1.,0.)); if(nw>.01){ bool ha=vM==0||vM==13||vM==19; c*=mix(1.,ha?.94:.58,nw); ro=mix(ro,ha?.3:max(.22,ro*.5),nw); sp=mix(sp,max(sp,.045),nw); } }
+  vec3 l=beleuchte(c,N,vP,ro,ao*mix(1.,.42,uArt.x),sp,wr);
   if(vM==0){ float t=pow(clamp(1.-abs(dot(N,normalize(uCam.xyz-vP))),0.,1.),2.); l+=c*vec3(.5,.14,.07)*uSunC.rgb*t*.1; }
   o=vec4(dunst(l,vP),1.);
 }`;

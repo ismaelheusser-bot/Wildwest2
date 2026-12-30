@@ -17,13 +17,14 @@ function tageszeit(h){
   const m=j=>V.mix(A[j],B[j],t); LICHT.zen=m(1); LICHT.hor=m(2); LICHT.col=m(3); LICHT.amb=m(4); LICHT.gnd=m(5); LICHT.glow=m(6);
   LICHT.nacht=smooth(.06,-.12,k); LICHT.richt=k>-.05?V.norm([sd[0],Math.max(sd[1],.045),sd[2]]):V.norm([-sd[0]*.6+.25,Math.max(-sd[1],.35),-.55]);
   if(k<.03&&k>-.05){ LICHT.col=V.mul(LICHT.col,smooth(-.05,.03,k)); } else if(k<=-.05) LICHT.col=V.mul(LICHT.col,smooth(-.05,-.16,k));
+  if(typeof wetterLicht==="function") wetterLicht();
 }
 const SZ={ stat:[], dyn:[], inst:[], figs:[], lampen:[], teil:[], himmel:true, boden:null, wasser:null, dunst:.0016, innen:0, belicht:1, rot:0 };
 function bildInit(){
   GX.prog("stat",VS_STAT,FS_STAT); GX.prog("statT",VS_STAT,FS_TIEFE); GX.prog("inst",VS_STAT,FS_STAT,"#define INST\n"); GX.prog("instT",VS_STAT,FS_TIEFE,"#define INST\n");
   GX.prog("boden",VS_BODEN,FS_BODEN); GX.prog("fig",VS_FIG,FS_FIG); GX.prog("figT",VS_FIG,FS_LEER); GX.prog("himmel",VS_VOLL,FS_HIMMEL); GX.prog("teil",VS_PART,FS_PART);
   GX.prog("ao",VS_VOLL,FS_AO); GX.prog("hell",VS_VOLL,FS_HELL); GX.prog("weich",VS_VOLL,FS_WEICH); GX.prog("bild",VS_VOLL,FS_BILD); GX.prog("scharf",VS_VOLL,FS_SCHARF);
-  const gl=GX.gl; SZ.pb=gl.createBuffer(); SZ.pv=gl.createVertexArray(); gl.bindVertexArray(SZ.pv); gl.bindBuffer(gl.ARRAY_BUFFER,SZ.pb); gl.bufferData(gl.ARRAY_BUFFER,600*32,gl.DYNAMIC_DRAW);
+  nassInit(); const gl=GX.gl; SZ.pb=gl.createBuffer(); SZ.pv=gl.createVertexArray(); gl.bindVertexArray(SZ.pv); gl.bindBuffer(gl.ARRAY_BUFFER,SZ.pb); gl.bufferData(gl.ARRAY_BUFFER,600*32,gl.DYNAMIC_DRAW);
   for(let i=0;i<2;i++){ gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,i*16); gl.vertexAttribDivisor(i,1); } gl.bindVertexArray(null); SZ.pd=new Float32Array(600*8);
 }
 function ebenen(m){ const P=[]; for(let i=0;i<3;i++)for(const s of [1,-1]){ P.push([m[3]+s*m[i],m[7]+s*m[4+i],m[11]+s*m[8+i],m[15]+s*m[12+i]]); } return P; }
@@ -41,7 +42,7 @@ function zeichneSzene(vp,schatten,ebene){
   if(kante) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   u=GX.nutze("fig"+T); gl.uniformMatrix4fv(u.uVP,false,vp);
   for(const f of SZ.figs){ const x=f.m[12],y=f.m[13],z=f.m[14],r=f.r||1.4; if(!sicht(P,[x-r,y-.5,z-r],[x+r,y+r*1.7,z+r])) continue; const d=f.d||0; if(schatten&&(d>(ebene?40:22)||(ebene&&SZ.drin))) continue;
-    const L=f.modell[schatten?2:d>(SZ.drin?7:GX.gut?15:9)?2:d>(SZ.drin?2.6:GX.gut?4.5:3)?1:0]; gl.uniformMatrix4fv(u.uMod,false,f.m); gl.uniformMatrix4fv(u.uK,false,f.K); gl.uniform2f(u.uFaust,f.faust?f.faust[0]:0,f.faust?f.faust[1]:0); if(!schatten){ gl.uniform3fv(u.uPal,f.pal); gl.uniform4fv(u.uArt,f.art); } gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES,L.anz,gl.UNSIGNED_INT,0); }
+    const L=f.modell[schatten?2:d>(SZ.drin?7:GX.gut?15:9)?2:d>(SZ.drin?2.6:GX.gut?4.5:3)?1:0]; gl.uniformMatrix4fv(u.uMod,false,f.m); gl.uniformMatrix4fv(u.uK,false,f.K); gl.uniform2f(u.uFaust,f.faust?f.faust[0]:0,f.faust?f.faust[1]:0); if(!schatten){ gl.uniform3fv(u.uPal,f.pal); gl.uniform4fv(u.uArt,f.art); gl.uniform1f(u.uEgo,f.ego||0); } gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES,L.anz,gl.UNSIGNED_INT,0); }
 }
 let _bildNr=0;
 function zeichne(cam,t){ /* cam: {pos,blick,fov} */
@@ -51,6 +52,7 @@ function zeichne(cam,t){ /* cam: {pos,blick,fov} */
   set(32,cam.pos,t); set(36,S.richt,S.nacht); set(40,S.col,SZ.dunst); set(44,S.zen,0); set(48,S.hor,0); set(52,S.amb,0); set(56,S.gnd,0);
   const lp=SZ.lampen.map(l=>{ const k=l.immer?1:S.nacht; return {l,k,d:V.len(V.sub(l.p,cam.pos))}; }).filter(q=>q.k>.02&&q.d<70).sort((a,b)=>a.d-b.d).slice(0,GX.gut?10:6);
   set(60,S.glow,lp.length); set(64,S.sonne,0); lp.forEach((q,i)=>{ set(68+i*4,q.l.p,q.l.r); const fl=.9+.1*Math.sin(t*9+q.l.p[0]*7)*Math.sin(t*13.7+q.l.p[2]); set(108+i*4,V.mul(q.l.c,q.k*fl*smooth(70,45,q.d)),0); });
+  dachBild(cam); { const k=WET.k; set(148,[WET.nass,k.regen,k.wolken],k.wind); set(152,[WET.blitz,WET.az,WET.saat],LICHT.mond||0); set(156,[NASS.h[0],NASS.h[1],SPUR.g],SPUR.l.length?1:0); U.set(NASS.m,160); }
   gl.bindBuffer(gl.UNIFORM_BUFFER,GX.ubo); gl.bufferSubData(gl.UNIFORM_BUFFER,0,U);
   gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(2.2,3);
   const SMv=[s0,SZ.s1]; for(let i=0;i<2;i++){ if(i&&_bildNr%3&&!SZ.sofort) continue; const q=GX.sm[i]; gl.bindFramebuffer(gl.FRAMEBUFFER,q.f); gl.viewport(0,0,q.s,q.s); gl.clear(gl.DEPTH_BUFFER_BIT); zeichneSzene(SMv[i],true,i); if(i&&SZ.boden){ gl.useProgram(GX.progs.statT.p); } }
@@ -63,6 +65,7 @@ function zeichne(cam,t){ /* cam: {pos,blick,fov} */
   if(SZ.wasser){ gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA); u=GX.nutze("boden"); gl.uniform1f(u.uWasser,1); gl.bindVertexArray(SZ.wasser.vao); gl.drawElements(gl.TRIANGLES,SZ.wasser.anz,gl.UNSIGNED_INT,0); }
   const n=Math.min(SZ.teil.length,600); if(n){ gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); const D=SZ.pd; SZ.teil.slice(0,n).forEach((p,i)=>{ D.set([p.p[0],p.p[1],p.p[2],p.g,p.c[0],p.c[1],p.c[2],p.a],i*8); }); gl.bindBuffer(gl.ARRAY_BUFFER,SZ.pb); gl.bufferSubData(gl.ARRAY_BUFFER,0,D.subarray(0,n*8));
     u=GX.nutze("teil"); gl.uniformMatrix4fv(u.uVP,false,vp); gl.uniform3f(u.uRe,view[0],view[4],view[8]); gl.uniform3f(u.uOb,view[1],view[5],view[9]); gl.bindVertexArray(SZ.pv); gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,n); }
+  regenZeichnen(vp,view);
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST);
   if(Z.ms){ gl.bindFramebuffer(gl.READ_FRAMEBUFFER,Z.ms); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,Z.farbe.f); gl.blitFramebuffer(0,0,w,h,0,0,w,h,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST); }
   const T=(e,t)=>{ gl.activeTexture(gl.TEXTURE0+e); gl.bindTexture(gl.TEXTURE_2D,t); };
@@ -70,9 +73,10 @@ function zeichne(cam,t){ /* cam: {pos,blick,fov} */
   if(ao){ T(7,Z.td); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.ao.f); gl.viewport(0,0,Z.ao.w,Z.ao.h); u=GX.nutze("ao"); gl.uniformMatrix4fv(u.uPI,false,M4.inv(proj)); gl.uniform2f(u.uPS,proj[0]*.5,proj[5]*.5); GX.voll(); }
   gl.viewport(0,0,Z.b1.w,Z.b1.h); T(6,Z.farbe.t); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b1.f); GX.nutze("hell"); GX.voll();
   u=GX.nutze("weich"); T(6,Z.b1.t); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b2.f); gl.uniform2f(u.uD,1.3/Z.b1.w,0); GX.voll(); T(6,Z.b2.t); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b1.f); gl.uniform2f(u.uD,0,1.3/Z.b1.h); GX.voll();
-  gl.bindFramebuffer(gl.FRAMEBUFFER,Z.ldr.f); gl.viewport(0,0,w,h); T(6,Z.farbe.t); T(8,Z.ao.t); T(9,Z.b1.t); u=GX.nutze("bild"); gl.uniform1f(u.uExp,SZ.belicht); gl.uniform1f(u.uMitAO,ao?1:0); gl.uniform4f(u.uRot,.35,.02,.0,SZ.rot); GX.voll();
+  const so=SZ.ohneStr?null:strahlen(vp); T(12,null); if(so){ T(7,Z.td); gl.bindFramebuffer(gl.FRAMEBUFFER,Z.b2.f); u=GX.nutze("strahl"); gl.uniform3f(u.uSonne,...so); gl.uniform3f(u.uFarbe,...V.mul(V.add(S.glow,V.mul(S.col,.12)),.34)); GX.voll(); T(12,Z.b2.t); }
+  gl.bindFramebuffer(gl.FRAMEBUFFER,Z.ldr.f); gl.viewport(0,0,w,h); T(6,Z.farbe.t); T(8,Z.ao.t); T(9,Z.b1.t); u=GX.nutze("bild"); gl.uniform1f(u.uExp,SZ.belicht); gl.uniform1f(u.uMitStr,so?1:0); gl.uniform1f(u.uMitAO,ao?1:0); gl.uniform4f(u.uRot,.35,.02,.0,SZ.rot); GX.voll();
   gl.bindFramebuffer(gl.FRAMEBUFFER,null); gl.viewport(0,0,GX.aus[0],GX.aus[1]); T(6,Z.ldr.t); u=GX.nutze("scharf"); gl.uniform1f(u.uGlatt,Z.ms?0:1); gl.uniform1f(u.uSch,w>=GX.aus[0]*.98?.1:.15); GX.voll();
-  T(6,null);T(7,null);T(8,null);T(9,null); SZ.vp=vp; GX.zaun=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush();
+  T(6,null);T(7,null);T(8,null);T(9,null);T(12,null); SZ.vp=vp; GX.zaun=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0); gl.flush();
 }
 /* Ist die Grafikkarte mit dem letzten Bild noch beschäftigt? Dann kein neues Bild in die Schlange stellen. */
 function grafikBelegt(){ const gl=GX.gl; if(!GX.zaun) return false; const s=gl.clientWaitSync(GX.zaun,0,0); if(s===gl.TIMEOUT_EXPIRED) return true; gl.deleteSync(GX.zaun); GX.zaun=null; return false; }
