@@ -89,7 +89,7 @@ function laterne(B,x,y,z){ B.dreh(x,y-.17,z,[[.0,0],[.075,0],[.08,.03],[.05,.05]
 
 function haus(B,o){
   const {x,z,w,d,f=0}=o,ry=[0,Math.PI/2,Math.PI,-Math.PI/2][f]; B.feld(x,z).push([x,o.y||0,z],ry); const H=o.h||3.8,H2=o.h2||3.4,st=o.st||1,G=BF+H+(st>1?H2:0); const A={l:o.l===undefined?L.fassade:o.l,c:o.c||[.9,.86,.78]},I=o.innenW||{l:L.bretter,c:[.8,.7,.6],ao:[.5,.6],st:0}, tr=o.trim||[.92,.88,.8]; const O={trim:tr,tuer:o.tuer,laden:o.laden,fein:o.fein,glasTuer:o.glasTuer,leer:o.offen};
-  const a=M4.pt(B.m,[-w/2,0,-d/2]),b=M4.pt(B.m,[w/2,0,d/2]); const R=[Math.min(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[2],b[2])]; WELT.haeuser.push(R); R.name=o.sign||o.name||""; if(o.offen) WELT.innen.push([...R,(o.y||0)+BF+H]);
+  const a=M4.pt(B.m,[-w/2,0,-d/2]),b=M4.pt(B.m,[w/2,0,d/2]); const R=[Math.min(a[0],b[0]),Math.min(a[2],b[2]),Math.max(a[0],b[0]),Math.max(a[2],b[2])]; WELT.haeuser.push(R); R.name=o.sign||o.name||""; R.tuer=M4.pt(B.m,[o.tx||0,BF,d/2+.75]); if(o.offen) WELT.innen.push([...R,(o.y||0)+BF+H]);
   B.box(0,-.6,0,w+.06,.6+BF-.02,d+.06,{l:L.fels,c:[.75,.7,.66],s:2.2,ohne:"u"}); B.boden(-w/2,-d/2,w/2,d/2,BF);
   const tw=o.tw||(w>9?1.7:1.15), th=o.th||2.5, tx=o.tx||0; const n=o.fn!==undefined?o.fn:Math.max(1,Math.floor((w/2-tw/2-.5)/2.1)); const fw=o.fw||1.35;
   /* Erdgeschoss vorne */

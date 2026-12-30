@@ -3,7 +3,7 @@
    Alle Klänge liegen als MP3 in klang-geraeusche.js und klang-musik.js (Herkunft: klang-quellen.txt). Jedes Geräusch hat mehrere Varianten und kommt
    aus der richtigen Richtung, mit Entfernung und mit dem Hall von Strasse oder Innenraum. */
 const KLANG={ schuss:3,gewehr:2,klick:0,laden:0,hebel:0,ziehen:0,hieb:4,block:2,wusch:3,ohrfeige:0,sturz:0,lachen:3,aechzen:4,atem:2,sand:5,holz:5,huf:4,hufholz:4,wasser:2,einschlag:3,querschlaeger:2,anstossen:1,glas:3,muenzen:0,glocke:0,wiehern:2,schnauben:0,kuh:0,zugpfiff:0,dampf:3,zischen:0,applaus:0,pfiff:0,auftrag:0,erledigt:0,fehl:0,
-  regen:0,regendach:0,donner_nah:2,donner:3,bach:0,hund:3,kojote:2,wolf:2,hammer:4,leder:4,sporn:3,gras:4,matsch:4,windrad:2,tuer:2,hahn:0,adler:2,schaf:2,knurren:2,schwimm:0,schaufel:0,fressen:0,knall:2,lunte:1,
+  regen:0,regendach:0,donner_nah:2,donner:3,bach:0,hund:3,kojote:2,wolf:2,hammer:4,leder:4,sporn:3,gras:4,matsch:4,windrad:2,tuer:2,hahn:0,adler:2,schaf:2,knurren:2,schwimm:0,schaufel:0,fressen:0,rassel:0,fluegel:2,knall:2,lunte:1,
   wind:0,tag:0,nacht:0,feuer:0,menge:0,musik_praerie:0,musik_saloon:0,musik_kampf:0 };
 const BUS={}; for(const n of ["lachen","aechzen","atem","menge","applaus"]) BUS[n]="spr"; for(const n of ["wind","tag","nacht","regen","regendach","bach","feuer","donner","donner_nah","hund","kojote","wolf","windrad","hahn","adler","schaf","kuh","glocke","hammer","zugpfiff","dampf"]) BUS[n]="umg";
 const TON={ c:null, an:true, musik:true, laut:{mus:1,umg:1,spr:1,eff:1}, roh:{}, b:{}, letzt:{}, stimmen:0,

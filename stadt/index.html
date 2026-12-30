@@ -74,7 +74,7 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
 #b_feuer{right:var(--r);bottom:calc(var(--b) + 66px);width:82px;height:82px;background:rgba(150,42,22,.72)!important}#b_ziel{right:calc(var(--r) + 92px);bottom:calc(var(--b) + 40px);width:62px;height:62px}#b_ziel.ein{background:rgba(226,165,46,.8);color:#22150c}
 #akt{right:calc(var(--r) + 76px);bottom:calc(var(--b) + 112px);width:66px;height:66px;line-height:1.1;padding:2px;overflow:hidden;font-size:13px!important}#akt.hell{background:rgba(226,165,46,.86);color:#22150c}
 #b_spr{right:var(--r);bottom:var(--b);width:58px;height:58px}#b_lad{right:var(--r);bottom:calc(var(--b) + 158px);width:54px;height:54px}#b_pf{right:calc(var(--r) + 164px);bottom:var(--b);width:54px;height:54px}#b_zur{right:calc(var(--r) + 64px);bottom:calc(var(--b) + 186px);width:54px;height:54px}
-#b_dyn{right:calc(var(--r) + 145px);bottom:calc(var(--b) + 141px);width:54px;height:54px;font-size:12px!important}#b_dyn[hidden]{display:none}#b_zieh{right:calc(var(--r) + 156px);bottom:calc(var(--b) + 78px);width:58px;height:58px}
+#b_schl{left:max(16px,env(safe-area-inset-left));bottom:calc(var(--b) + 4px);width:56px;height:56px;font-size:12px!important}#b_schl.ein{background:rgba(226,165,46,.8);color:#22150c}#b_dyn{right:calc(var(--r) + 145px);bottom:calc(var(--b) + 141px);width:54px;height:54px;font-size:12px!important}#b_dyn[hidden]{display:none}#b_zieh{right:calc(var(--r) + 156px);bottom:calc(var(--b) + 78px);width:58px;height:58px}
 #stick.an{display:block}#stick{position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;background:rgba(36,20,10,.35);box-shadow:inset 0 0 0 2px rgba(255,232,188,.4);pointer-events:none}#stick.renn{box-shadow:inset 0 0 0 4px var(--gold)}#knopf{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,232,188,.65)}
 .handy #hinweis{display:none}.handy #stand{bottom:auto;top:calc(max(16px,env(safe-area-inset-top)) + 104px)}.handy #stand .balken{width:130px}.handy #mini{width:104px;height:104px}.handy.redet #tasten{display:none}.handy #auftrag{max-width:min(320px,38vw)}.handy #auftrag b{font-size:15px}.handy #auftrag span{font-size:13px;line-height:1.3;display:block}.handy .pc{display:none}body:not(.handy) .hd{display:none}
 @media(max-height:480px){.handy #stand{top:calc(max(10px,env(safe-area-inset-top)) + 84px)}#titel h1{font-size:52px}#dtext{font-size:16px;margin-bottom:8px}#dialog{padding:10px 16px;bottom:8px}#dwahl{flex-flow:row wrap}}
@@ -92,7 +92,7 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
 </div>
 <div id="zurufe" aria-hidden="true"></div>
 <div id="stick"><div id="knopf"></div></div>
-<div id="tasten"><button id="b_feuer">Schlag</button><button id="b_ziel">Deckung</button><button id="b_zieh">Ziehen</button><button id="akt">Aktion</button><button id="b_spr">Sprung</button><button id="b_lad">Laden</button><button id="b_pf">Pfiff</button><button id="b_zur" hidden>Waffe</button><button id="b_dyn" hidden>Dynamit</button></div>
+<div id="tasten"><button id="b_feuer">Schlag</button><button id="b_ziel">Deckung</button><button id="b_zieh">Ziehen</button><button id="akt">Aktion</button><button id="b_spr">Sprung</button><button id="b_lad">Laden</button><button id="b_pf">Pfiff</button><button id="b_zur" hidden>Waffe</button><button id="b_dyn" hidden>Dynamit</button><button id="b_schl">Ducken</button></div>
 <button id="b_menu" aria-label="Menü">Menü</button>
 <div id="dialog"><div id="dname"></div><div id="dtext"></div><div id="dwahl"></div></div>
 <div id="karte" class="lage"><canvas id="kbild"></canvas></div>
@@ -133,7 +133,7 @@ kbd{font:inherit;font-weight:800;background:var(--papier);color:var(--tinte);bor
   }
 }
 </script>
-<script src="engine.js"></script><script src="figuren.js"></script><script src="bild.js"></script><script src="welt.js"></script><script src="norden.js"></script><script src="wetter.js"></script><script src="ton.js"></script><script src="boxen.js"></script><script src="saloon.js"></script><script src="dynamik.js"></script><script src="zuzweit.js"></script><script src="spiel.js"></script><script src="menue.js"></script><script src="gesetz.js"></script>
+<script src="engine.js"></script><script src="figuren.js"></script><script src="bild.js"></script><script src="welt.js"></script><script src="norden.js"></script><script src="wetter.js"></script><script src="tiere.js"></script><script src="ton.js"></script><script src="boxen.js"></script><script src="saloon.js"></script><script src="dynamik.js"></script><script src="zuzweit.js"></script><script src="spiel.js"></script><script src="menue.js"></script><script src="bewegung.js"></script><script src="gesetz.js"></script><script src="leben.js"></script><script src="handwerk.js"></script>
 <script src="klang-geraeusche.js" defer></script><script src="klang-natur.js" defer></script><script src="klang-musik.js" defer></script>
 </body>
 </html>
