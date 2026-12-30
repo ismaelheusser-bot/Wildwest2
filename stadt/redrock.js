@@ -33,5 +33,3 @@ GESPR.marshal=f=>sprich(f.name,S.kopfgeld?"Dein Gesicht hängt bei mir an der Wa
 GESPR.pepe=f=>sprich(f.name,"Gute Pferde, ehrliche Preise. Na ja, gute Pferde.",[["Pferdehandel",()=>{ S.redner=f; stallDialog(f); }],["Hafer kaufen ("+geld(1.5)+")",()=>{ if(P.geld<1.5) return; P.geld=rund2(P.geld-1.5); nimm("hafer"); TON.muenze(); anzeige(); }],["Bis bald",null]]);
 const inRR=p=>p[0]<-300&&Math.abs(p[2]-45)<90; const amtOrt=f=>inRR(f.p)?[-385,34.3]:[-7.5,10.4];
 ORTE_L.push(["Red Rock",-396,42,34],["Wasserfall",-155,-338,22],["Tullys Höhle",-181,-342,7],["Westtunnel",-321,84,12]);
-
-los();
