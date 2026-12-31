@@ -1,7 +1,7 @@
 /* Dusty Gulch – macht das Spiel installierbar und ohne Internet spielbar.
    Mit Internet wird immer nach der neusten Fassung gefragt, ohne Internet kommt die gespeicherte. */
 const LAGER = "dusty-gulch-stadt";
-const DATEIEN = ["index.html","engine.js","figuren.js","bild.js","welt.js","norden.js","wetter.js","tiere.js","ton.js","boxen.js","saloon.js", "dynamik.js","zuzweit.js","spiel.js","menue.js","bewegung.js","gesetz.js","leben.js","handwerk.js","ereignisse.js","felsen.js","haeuser.js","redrock.js","geschichte.js","klang-geraeusche.js","klang-natur.js","klang-musik.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-rund-512.png","icon-180.png"];
+const DATEIEN = ["index.html","engine.js","figuren.js","bild.js","welt.js","norden.js","wetter.js","tiere.js","ton.js","boxen.js","saloon.js", "dynamik.js","zuzweit.js","spiel.js","menue.js","bewegung.js","gesetz.js","leben.js","handwerk.js","ereignisse.js","felsen.js","haeuser.js","redrock.js","mimik.js","geschichte.js","klang-geraeusche.js","klang-natur.js","klang-musik.js","manifest.webmanifest","icon-192.png","icon-512.png","icon-rund-512.png","icon-180.png"];
 
 self.addEventListener("install", ev => {
   ev.waitUntil(caches.open(LAGER).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: "no-cache" })))).then(() => self.skipWaiting()));

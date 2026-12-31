@@ -1,5 +1,5 @@
 DUSTY GULCH – DIE STADT
-Version 3.2 vom 30. Dezember 2026
+Version 3.3 vom 31. Dezember 2026
 
 STARTEN
 1. ZIP entpacken (alle Dateien im selben Ordner lassen).
@@ -33,11 +33,16 @@ M Karte (Klick = Ziel)    Alle weiteren Tasten stehen im Menü.
      Barney im Saloon. Szenen mit eigener Kamera, Schleichen mit Wachen, Verfolgungsjagd,
      Verteidigung, Zugjagd und Duell. Entscheidungen ändern spätere Kapitel und die Stadt.
      Stirbt man, beginnt das Kapitel neu; am stehenden Zug gibt es einen Zwischenstand.
+3.3  Gesichter bewegen sich: Mund passend zum Text, Lidschlag, Blick, Brauen, Mimik.
+     Feinere Köpfe, Haare und Hände, Gesten beim Reden. Behoben: Zwischen Möbel und Wand
+     landete man plötzlich draussen, und die Kamera rutschte aus dem Haus.
+     Schritte und Hufe neu berechnet: dumpf und weich statt wie auf Kies. Der Hufschlag folgt
+     jetzt den Beinen (Schritt, Trab, Galopp).
 
 OFFENE PUNKTE
 - Bildrate auf echten Geräten ist nicht gemessen.
 - Obergeschosse und einige Geschäfte (z. B. Hotel, Schule, Arzt) sind nicht begehbar.
-- Die Gespräche sind nicht vertont, die Gesichter bewegen sich beim Reden nicht.
+- Die Gespräche sind nicht vertont.
 - Die ganze Welt wird beim Start geladen, es gibt kein Nachladen nach Gebiet.
 
 DATEIEN
@@ -45,7 +50,7 @@ index.html Oberfläche | engine, bild Grafik | welt, norden Landschaft, Gebäude
 figuren, tiere, bewegung, boxen Figuren | wetter, ton Umgebung | leben, saloon Bewohner
 gesetz Sheriff, Daltons | handwerk Arbeit, Handel | ereignisse Zufallsereignisse
 felsen Höhle, Wasserfall, Tunnel | haeuser Wohnhäuser, Türen | redrock zweiter Ort, Bahnreise
-geschichte Hauptgeschichte
+geschichte Hauptgeschichte | mimik Gesichter und Gesten
 menue Einstellungen, Speichern | zuzweit Zweispieler | modelle-*, klang-* Daten
 werkzeug/ Hilfsprogramme, die die Daten-Dateien erzeugen (zum Spielen nicht nötig)
 

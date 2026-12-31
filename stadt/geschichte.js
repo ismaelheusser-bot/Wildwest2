@@ -16,7 +16,7 @@ function tafeln(l,dann){ const e=$("kapitel"); let i=-1; P.v=[0,0]; E.tasten={};
 
 /* ---------- Figuren ---------- */
 function geschBauen(){ const F=GS.F,mk=(t,o)=>{ const f=new Figur(t,[0,-60,0],0,{fest:true,...o}); f.unv=1; f.weg=true; return f; };
-  F.eliza=mk("dame",{name:"Eliza Ward",gr:.98,alter:.1,pal:{10:[.24,.32,.36],7:[.44,.2,.1],0:HAUT[0]}}); F.eliza.rolle="eliza"; bewaffne(F.eliza);
+  F.eliza=mk("dame",{name:"Eliza Ward",gr:.98,alter:.1,pal:{10:[.24,.32,.36],7:[.34,.15,.08],0:HAUT[0]}}); F.eliza.rolle="eliza"; bewaffne(F.eliza);
   F.caleb=mk("arbeiter",{name:"Caleb Ward",alter:.9,pal:{1:[.44,.4,.36],7:[.5,.46,.42]}}); F.caleb.rolle="caleb"; F.kane=mk("zylinder",{name:"Virgil Kane",gr:1.07,alter:.7,pal:{5:[.36,.36,.38],2:[.3,.3,.32],1:[.82,.8,.76],4:[.12,.12,.13],6:[.24,.24,.26],7:[.62,.61,.6],0:[.72,.56,.47]}}); bewaffne(F.kane); F.kane.rolle="kane";
   F.pike=S.fig.find(f=>f.rolle==="bankier"); F.pikeO={p:[...F.pike.p],yaw:F.pike.yaw}; F.hollis=S.fig.find(f=>f.rolle==="sheriff"&&f.name==="Sheriff Hollis"); F.finch=mk("herr",{name:"Mr. Finch",pal:{5:[.3,.26,.2],2:[.4,.34,.26]}}); geschPlatz(); }
 const stell=(f,p,yaw,art="steh")=>{ if(f.ross) absitzen(f); if(f.pf&&f.pf!==P.reitet&&f!==GS.F.hollis){ f.pf.npc=f; f.pf.p=[9999,0,9999]; } const y=p.length>2?p[1]:bodenHoehe(p[0],p[1],9),q=p.length>2?[...p]:[p[0],y,p[1]]; Object.assign(f,{p:q,y:q[1],heim:[...q],yaw,hy:yaw,art,sitzArt:art,fest:true,warFest:false,modus:"steht",weg:false,tot:0,ko:0,lieg:0,flug:null,feind:false,freund:false,duell:false,zielA:0,hoch:0,duckT:0,gegner:null,schlag:null,ross:null,reitH:0,evTakt:null,rennt:0}); if(f.waffe) f.waffe.aus=true; if(f.z) f.z.bg=null; return f; };

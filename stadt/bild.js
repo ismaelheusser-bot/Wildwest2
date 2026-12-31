@@ -42,8 +42,9 @@ function zeichneSzene(vp,schatten,ebene){
   if(kante) gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   u=GX.nutze("fig"+T); gl.uniformMatrix4fv(u.uVP,false,vp);
   for(const f of SZ.figs){ const x=f.m[12],y=f.m[13],z=f.m[14],r=f.r||1.4; if(!sicht(P,[x-r,y-.5,z-r],[x+r,y+r*1.7,z+r])) continue; const d=f.d||0; if(schatten&&(d>(ebene?40:22)||(ebene&&SZ.drin))) continue;
-    const L=f.modell[schatten?2:d>(SZ.drin?7:GX.gut?15:9)?2:d>(SZ.drin?2.6:GX.gut?4.5:3)?1:0]; gl.uniformMatrix4fv(u.uMod,false,f.m); gl.uniformMatrix4fv(u.uK,false,f.K); gl.uniform2f(u.uFaust,f.faust?f.faust[0]:0,f.faust?f.faust[1]:0); if(!schatten){ gl.uniform3fv(u.uPal,f.pal); gl.uniform4fv(u.uArt,f.art); gl.uniform1f(u.uEgo,f.ego||0); } gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES,L.anz,gl.UNSIGNED_INT,0); }
+    const L=f.modell[schatten?2:d>(SZ.drin?7:GX.gut?15:9)?2:d>(SZ.drin?2.6:GX.gut?4.5:3)?1:0]; gl.uniformMatrix4fv(u.uMod,false,f.m); gl.uniformMatrix4fv(u.uK,false,f.K); gl.uniform2f(u.uFaust,f.faust?f.faust[0]:0,f.faust?f.faust[1]:0); if(!schatten){ const G=d<18&&f.art&&f.art.ges||NULLGES; gl.uniform4f(u.uGes,G[0],G[1],G[2],G[3]); gl.uniform2f(u.uBlick,G[4],G[5]); gl.uniform3fv(u.uPal,f.pal); gl.uniform4fv(u.uArt,f.art); gl.uniform1f(u.uEgo,f.ego||0); } gl.bindVertexArray(L.vao); gl.drawElements(gl.TRIANGLES,L.anz,gl.UNSIGNED_INT,0); }
 }
+const NULLGES=[0,0,0,0,0,0];
 let _bildNr=0;
 function zeichne(cam,t){ /* cam: {pos,blick,fov} */
   SZ.auge=cam.pos; const gl=GX.gl,w=GX.breite,h=GX.hoehe,Z=GX.z; const proj=M4.persp(cam.fov,w/h,.12,3200),view=M4.look(cam.pos,cam.blick,[0,1,0]),vp=M4.mul(proj,view); const vd=V.norm(V.sub(cam.blick,cam.pos));

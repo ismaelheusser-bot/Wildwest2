@@ -6,3 +6,5 @@ Wiehern, Zugpfiff, Kuh, Applaus, Anstossen, Eule/Vogelstimmen: bearbeitete Aufna
 Musik (praerie, saloon, kampf, auftrag, erledigt, fehl): eigene Stücke, gespielt mit den Instrumentenaufnahmen "TimGM6mb" von Tim Brechbill (GPL v2). Ein Teil der Vogelstimmen stammt ebenfalls daraus.
 
 klang-natur.js (Regen, Donner, Bach, Hund, Kojote, Wolf, Schmiede, Leder, Sporen, Schritte in Gras und Matsch, Windrad, Türen, Hahn, Adler, Schaf): vollständig eigene Berechnung, keine fremden Aufnahmen.
+
+Ab Version 3.3: Schritte auf Erde, Gras und Holz sowie Hufe auf Erde und Holz sind neu berechnet (werkzeug/schritte.py), keine fremden Aufnahmen.
