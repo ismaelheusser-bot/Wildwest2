@@ -1,0 +1,38 @@
+{
+  "id": "./",
+  "name": "Dusty Gulch – Die Stadt",
+  "short_name": "Dusty Gulch",
+  "description": "Offene Westernstadt in 3D: reiten, boxen, Aufträge erledigen.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
+  "orientation": "any",
+  "background_color": "#1a100a",
+  "theme_color": "#1a100a",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-rund-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

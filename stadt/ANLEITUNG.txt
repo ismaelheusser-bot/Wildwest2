@@ -1,0 +1,60 @@
+DUSTY GULCH – DIE STADT
+Version 3.3 vom 31. Dezember 2026
+
+STARTEN
+1. ZIP entpacken (alle Dateien im selben Ordner lassen).
+2. index.html doppelklicken. Chrome oder Edge verwenden, am besten mit eingeschalteter
+   Hardwarebeschleunigung (Browser-Einstellungen, System).
+3. Installieren als App: Dafür muss der Ordner auf einem Webserver mit https liegen,
+   zum Beispiel GitHub Pages. Beim Doppelklick auf die Datei geht das nicht.
+4. Zu zweit spielen geht nur auf der Claude-Seite des Spiels, nicht aus dem ZIP.
+Ruckelt es: Menü, Grafik, tieferes Profil wählen.
+
+TASTEN (im Menü umstellbar)
+W A S D laufen, reiten    Maus umsehen           Umschalt rennen
+E Aktion                  C schleichen           Leertaste springen
+O und P Fausthiebe        I Tagebuch             B Lager aufschlagen
+M Karte (Klick = Ziel)    Alle weiteren Tasten stehen im Menü.
+
+ÄNDERUNGEN
+1.0  Wetter mit sieben Lagen, See, Wald, Schnee, Pfützen, Spuren, Raumklang,
+     Grafikprofile, drei Speicherplätze mit Sicherungskopie, Ego-, Kino- und Fotokamera.
+2.0  Ausdauer, Klettern, Schwimmen, Schleichen, Pferderassen mit Eigenschaften,
+     Wildtiere, Bewohner mit Beruf, Tagesablauf und Gedächtnis, Zeugen.
+3.0  Waren mit schwankenden Preisen, Jagen und Häuten, Angeln, Goldwaschen, Lager,
+     Wildpferde zähmen, Stall, eigene Ranch mit Ertrag, sechs wiederholbare Arbeiten
+     (Kopfgeld, Eilsendung, Vieh, Mais, Rennen, Kutsche), Bahnfahrt nach Red Rock,
+     Tagebuch, Schatzkarten, 34 Zufallsereignisse je nach Ort, Zeit, Wetter und Ruf.
+3.1  Zweiter Ort Red Rock mit Läden und Bewohnern, erreichbar zu Pferd oder mit der Bahn,
+     Bahntunnel, Wasserfall am Silbersee mit Höhle dahinter, zwölf begehbare Wohnhäuser
+     mit beweglichen Türen (nachts abgeschlossen), Bewohner gehen wirklich heim,
+     Einrichtung wird nur in der Nähe gezeichnet.
+3.2  Hauptgeschichte «Die Ward-Akte»: sechs Kapitel, zwei Wege, drei Enden. Beginnt bei
+     Barney im Saloon. Szenen mit eigener Kamera, Schleichen mit Wachen, Verfolgungsjagd,
+     Verteidigung, Zugjagd und Duell. Entscheidungen ändern spätere Kapitel und die Stadt.
+     Stirbt man, beginnt das Kapitel neu; am stehenden Zug gibt es einen Zwischenstand.
+3.3  Gesichter bewegen sich: Mund passend zum Text, Lidschlag, Blick, Brauen, Mimik.
+     Feinere Köpfe, Haare und Hände, Gesten beim Reden. Behoben: Zwischen Möbel und Wand
+     landete man plötzlich draussen, und die Kamera rutschte aus dem Haus.
+     Schritte und Hufe neu berechnet: dumpf und weich statt wie auf Kies. Der Hufschlag folgt
+     jetzt den Beinen (Schritt, Trab, Galopp).
+
+OFFENE PUNKTE
+- Bildrate auf echten Geräten ist nicht gemessen.
+- Obergeschosse und einige Geschäfte (z. B. Hotel, Schule, Arzt) sind nicht begehbar.
+- Die Gespräche sind nicht vertont.
+- Die ganze Welt wird beim Start geladen, es gibt kein Nachladen nach Gebiet.
+
+DATEIEN
+index.html Oberfläche | engine, bild Grafik | welt, norden Landschaft, Gebäude
+figuren, tiere, bewegung, boxen Figuren | wetter, ton Umgebung | leben, saloon Bewohner
+gesetz Sheriff, Daltons | handwerk Arbeit, Handel | ereignisse Zufallsereignisse
+felsen Höhle, Wasserfall, Tunnel | haeuser Wohnhäuser, Türen | redrock zweiter Ort, Bahnreise
+geschichte Hauptgeschichte | mimik Gesichter und Gesten
+menue Einstellungen, Speichern | zuzweit Zweispieler | modelle-*, klang-* Daten
+werkzeug/ Hilfsprogramme, die die Daten-Dateien erzeugen (zum Spielen nicht nötig)
+
+QUELLEN
+Grafik, Figuren und Texte sind eigens für dieses Spiel erzeugt, ohne fremde Bibliotheken.
+Herkunft der Klänge: siehe klang-quellen.txt.
+Die Dalton-Brüder waren historische Personen; ihre Handlung im Spiel ist frei erfunden.
